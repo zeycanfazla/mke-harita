@@ -104,7 +104,7 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:11px;word-br
   <label for="markFilter">İşaret filtresi</label>
   <select id="markFilter"><option value="ALL">Tümü</option><option value="ANY">Yalnızca işaretlediklerim</option><option value="1">Sarı işaretliler</option><option value="2">Pembe işaretliler</option><option value="3">Turkuaz işaretliler</option></select>
 
-  <div class="small" style="margin-top:8px">Pindeki harf firmanın kime ait olduğunu gösterir: <b>İ</b> = İlayda, <b>Z</b> = Zeycan. Haritanın sağ üstündeki düğmelerle bir kullanıcının firmalarını kapatıp açabilirsiniz. Kesikli çerçeve = konum yaklaşık. Renkli halka = sizin işaretiniz.</div>
+  <div class="small" style="margin-top:8px">Pindeki harf firmanın kime ait olduğunu gösterir: <b>İ</b> = İlayda, <b>Z</b> = Zeycan. Haritanın sağ üstündeki düğmelerle bir kullanıcının firmalarını kapatıp açabilirsiniz. Kesikli çerçeve = konum yaklaşık. <b>Siyah pin = adres bulunamadı</b>, yeri gerçek değildir. Renkli halka = sizin işaretiniz.</div>
 
   <div id="adminPanel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0">
     <div class="box warn" id="keyWarn"></div>
@@ -176,7 +176,7 @@ const CACHE_KEY = "ist_geo_cache_v4";
 const BUCKETS = {
   NEVER:   { label: "Hiç",       color: "#7c3aed", prio: 5 },
   OVER_90: { label: "90+ Gün",   color: "#dc2626", prio: 4 },
-  "61_90": { label: "61-90 Gün", color: "#f59e0b", ink: "#0f172a", prio: 3 },
+  "61_90": { label: "61-90 Gün", color: "#d97706", prio: 3 },
   "31_60": { label: "31-60 Gün", color: "#0284c7", prio: 2 },
   "0_30":  { label: "0-30 Gün",  color: "#16a34a", prio: 1 }
 };
@@ -1256,8 +1256,9 @@ function renderBanModal() {
 }
 
 /* ================== ÇİZİM ================== */
-function popupHtml(g, m) {
-  const note = g.quality === "area" ? "⚠ Yalnızca bölge/semt düzeyinde eşleşti (kesin konum değil)"
+function popupHtml(g, m, at) {
+  const bad = !g.coords;
+  const note = bad ? "" : g.quality === "area" ? "⚠ Yalnızca bölge/semt düzeyinde eşleşti (kesin konum değil)"
     : g.quality === "est" ? "⚠ Kapı no komşu adreslerden tahmin edildi"
     : g.quality === "alt" ? "⚠ Aynı isimli yol bulundu ama cadde/sokak türü farklı"
     : g.quality === "fuzzy" ? "⚠ Yazımı benzer bir yol bulundu (birebir aynı değil)"
@@ -1266,7 +1267,7 @@ function popupHtml(g, m) {
     : g.quality === "near" ? "✔ Komşu kapıdan bulundu (birkaç kapı fark edebilir)"
     : g.quality === "manual" ? "✔ Konum elle belirlendi"
     : g.quality === "street" ? "✔ Cadde/sokak doğrulandı (adreste kapı no yok)" : "✔ Kapı numarası doğrulandı";
-  const dir = `https://www.google.com/maps/dir/?api=1&destination=${g.coords.lat},${g.coords.lng}&travelmode=driving`;
+  const dir = bad ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.address + " İstanbul")}` : `https://www.google.com/maps/dir/?api=1&destination=${g.coords.lat},${g.coords.lng}&travelmode=driving`;
   const rows = m.map(c => {
     const b = BUCKETS[c.bucketKey] || BUCKETS.NEVER, mk = markOf(c);
     return `<div class="pc">
@@ -1282,16 +1283,31 @@ function popupHtml(g, m) {
   }).join("");
   return `<div style="min-width:240px;max-height:300px;overflow-y:auto">
     <div style="font-weight:700;margin-bottom:6px"><span class="own">${esc(userOf(g.owner).letter)}</span>${esc(userOf(g.owner).label)} · ${m.length} firma</div>${rows}
-    <div style="font-size:11px;color:#64748b;margin-top:6px">${note}<br>Bulunan: ${esc(g.matchedAddress || g.address)} (${g.coords.lat.toFixed(5)}, ${g.coords.lng.toFixed(5)})</div>
-    <a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#7c3aed;margin-right:6px">Konumu düzelt</a><a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">Yol Tarifi (Google Maps)</a></div>`;
+    <div style="font-size:11px;color:#64748b;margin-top:6px">${bad ? `<b style="color:#991b1b">Adres bulunamadı, bu pin firmanın gerçek yeri değil.</b><br>${esc(g.reason)}<br>${at && at.district ? `Pin ${esc(at.district)} ilçesinin ortasına kondu.` : "İlçe bilinmediği için pin denize kondu."}` : `${note}<br>Bulunan: ${esc(g.matchedAddress || g.address)} (${g.coords.lat.toFixed(5)}, ${g.coords.lng.toFixed(5)})`}</div>
+    <a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#7c3aed;margin-right:6px">Konumu düzelt</a><a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
 }
-function openPopup(marker, g, m) {
+function openPopup(marker, g, m, at) {
   if (fixId) return;   // düzeltme sırasında pine dokunmak da konum seçer
   const pop = L.popup({ maxWidth: 330, offset: [marker.options.dx || 0, 0] }).setLatLng(marker.getLatLng());
-  pop._render = () => pop.setContent(popupHtml(g, m.filter(c => !c.banned)));
+  pop._render = () => pop.setContent(popupHtml(g, m.filter(c => !c.banned), at));
   pop._render();
   curPopup = pop;
   pop.openOn(map);
+}
+
+// Adresi bulunamayan firmalar siyah pinle gösterilir. Gerçek yerleri bilinmediği için ilçenin ortasına,
+// ilçe de yazmıyorsa Marmara Denizi'ne konur; üst üste binmesinler diye çevreye dağıtılır.
+const DIST_CENTER = {adalar:[40.875,29.128],arnavutkoy:[41.184,28.740],atasehir:[40.984,29.107],avcilar:[40.988,28.717],bagcilar:[41.039,28.838],bahcelievler:[41.000,28.850],bakirkoy:[40.981,28.862],basaksehir:[41.095,28.790],bayrampasa:[41.047,28.905],besiktas:[41.062,29.015],beykoz:[41.124,29.105],beylikduzu:[40.990,28.645],beyoglu:[41.037,28.977],buyukcekmece:[41.021,28.580],catalca:[41.142,28.461],cekmekoy:[41.040,29.175],esenler:[41.045,28.878],esenyurt:[41.034,28.680],eyupsultan:[41.080,28.930],fatih:[41.017,28.945],gaziosmanpasa:[41.065,28.912],gungoren:[41.020,28.875],kadikoy:[40.980,29.065],kagithane:[41.083,28.980],kartal:[40.900,29.190],kucukcekmece:[41.010,28.785],maltepe:[40.940,29.140],pendik:[40.885,29.250],sancaktepe:[41.000,29.225],sariyer:[41.145,29.040],silivri:[41.077,28.245],sile:[41.173,29.610],sisli:[41.060,28.987],sultanbeyli:[40.965,29.268],sultangazi:[41.105,28.868],tuzla:[40.835,29.305],umraniye:[41.028,29.110],uskudar:[41.028,29.032],zeytinburnu:[40.995,28.905]};
+const NO_DIST = [40.935, 28.930];
+function placeFailed() {
+  const n = {}, out = new Map();
+  for (const g of groups) {
+    if (g.coords || g.status !== "fail") continue;
+    const d = g.parsed.district || findDistrict(normText(g.address).split(" "), 0), c = DIST_CENTER[d] || NO_DIST, k = c.join();
+    const i = n[k] = (n[k] || 0) + 1, a = i * 2.4, r = i === 1 ? 0 : 0.0045 * Math.sqrt(i - 1);
+    out.set(g, { lat: c[0] + r * Math.cos(a), lng: c[1] + r * 1.3 * Math.sin(a), district: DIST_CENTER[d] ? DIST[d] : "" });
+  }
+  return out;
 }
 
 function renderMarkers(fit = true) {
@@ -1299,10 +1315,10 @@ function renderMarkers(fit = true) {
   layer.clearLayers();
   const q = normText($("searchInput").value);
   const strict = $("strictMode").checked, mf = $("markFilter").value || "ALL";
-  const show = [], at = new Map(), pos = g => g.coords.lat.toFixed(5) + "," + g.coords.lng.toFixed(5);
+  const show = [], at = new Map(), failed = placeFailed(), xy = g => g.coords || failed.get(g), pos = g => xy(g).lat.toFixed(5) + "," + xy(g).lng.toFixed(5);
 
   for (const g of groups) {
-    if (hidden.has(g.owner) || !g.coords || (strict && (g.status === "approx" || g.quality === "near"))) continue;
+    if (hidden.has(g.owner) || !xy(g) || (strict && (g.status === "approx" || g.quality === "near"))) continue;
     const m = g.companies.filter(c => {
       if (c.banned || (selBuckets.size && !selBuckets.has(c.bucketKey)) || (q && !c._hay.includes(q))) return false;
       const mk = markOf(c);
@@ -1315,18 +1331,18 @@ function renderMarkers(fit = true) {
     at.get(k).add(g.owner);
   }
   for (const [g, m] of show) {
-    const approx = g.status === "approx", mc = m.find(markOf), marked = !!mc, b = domBucket(m);
+    const approx = g.status === "approx", bad = !g.coords, mc = m.find(markOf), marked = !!mc, b = domBucket(m);
     const r = (m.length > 1 ? 13 : 11) + (marked ? 2 : 0);
     // iki kullanıcının pini tam aynı noktadaysa yan yana göster
     const dx = at.get(pos(g)).size > 1 ? (OWNERS.indexOf(g.owner) ? r : -r) : 0;
-    const marker = new LetterPin([g.coords.lat, g.coords.lng], {
-      radius: r, dx, letter: userOf(g.owner).letter, letterColor: b.ink || "#fff", fillColor: b.color, fillOpacity: 0.94,
+    const marker = new LetterPin([xy(g).lat, xy(g).lng], {
+      radius: r, dx, letter: userOf(g.owner).letter, letterColor: "#fff", fillColor: bad ? "#000" : b.color, fillOpacity: bad ? 1 : 0.94,
       color: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : approx ? "#0f172a" : "#fff", weight: marked ? 4 : 2, opacity: 1, dashArray: approx ? "3 3" : null
     });
-    marker.on("click", () => openPopup(marker, g, m));
+    marker.on("click", () => openPopup(marker, g, m, failed.get(g)));
     marker.addTo(layer);
   }
-  if (fit === true && show.length) map.fitBounds(show.map(([g]) => [g.coords.lat, g.coords.lng]), { padding: [35, 35], maxZoom: 14 });
+  if (fit === true && show.length) map.fitBounds(show.map(([g]) => [xy(g).lat, xy(g).lng]), { padding: [35, 35], maxZoom: 14 });
 }
 
 function renderIssues() {

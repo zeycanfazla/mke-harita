@@ -197,8 +197,8 @@ ilayda.mazi1;100195;Test Yıldız Lojistik;Mecidiyeköy Mah. Şehit Ahmet Sok. N
 ilayda.mazi1;100196;Test Köprü Makina;Cevizli Mah Tugay Yolu Cad No 34 Maltepe İstanbul;21.10.2026
 ilayda.mazi1;100197;Test Vadi Savunma Yan San.;Sarıgazi Mah Demokrasi Cad No:27/8 Sancaktepe İstanbul;30.11.2026
 ilayda.mazi1;100198;Test Nilüfer Ticaret;Gayrettepe Mah Barbaros Bulvari No 111 Besiktas Istanbul;
-ilayda.mazi1;100199;Test Toros Yapı Market;ŞERIFALI MAH Türker Cad NO:24 ÜMRANİYE İSTANBUL;13.10.2026
-ilayda.mazi1;100200;Test Mavi Elektrik;Göztepe Mah. Fahrettin Kerim Gökay Cad. No:272 Kat:4 Daire:13 Kadıköy/İstanbul;06.11.2026
+ilayda.mazi1;100199;Hatalı Adres Örneği 1;Şişli İstanbul;13.10.2026
+ilayda.mazi1;100200;Hatalı Adres Örneği 2;Büyükdere Cad No 100 İstanbul;06.11.2026
 zeycan.fazla1;200001;Test Defne Metal;Molla Fenari Mah Divanyolu Cad No 42 Fatih Istanbul;01.12.2026
 zeycan.fazla1;200002;Test Çınar Makina;Aydınlı Mah. Tuzla Cad. A Blok No:32 Tuzla/İstanbul;16.11.2026
 zeycan.fazla1;200003;Test Akdeniz Elektrik;İÇERENKÖY MAH Bostancı Yolu Cad NO:29 ATAŞEHİR İSTANBUL;20.12.2026
@@ -397,5 +397,5 @@ zeycan.fazla1;200195;Test Güneş Makina;İstiklal Cad No 243 Beyoğlu İstanbul
 zeycan.fazla1;200196;Test Altın Endüstri;Piri Mehmet Pasa Mah Ali Cetinkaya Cad No 18 Silivri Istanbul;11.12.2025
 zeycan.fazla1;200197;Test Pınar Tekstil;TEŞVIKIYE MAH Abdi İpekçi Cad NO:38 ŞİŞLİ İSTANBUL;
 zeycan.fazla1;200198;Test Menekşe Ticaret;Yenibosna Mah Yıldırım Beyazıt Cad No 83 Bahçelievler İstanbul;12.11.2026
-zeycan.fazla1;200199;Test Rüzgar Otomotiv;Fatih Sultan Mehmet Cad. No: 60 Beykoz / İstanbul;16.12.2025
-zeycan.fazla1;200200;Test Vadi Mühendislik;Şerifali Mah. Türker Cad. No:51 Kat:2 Daire:18 Ümraniye/İstanbul;18.11.2026
+zeycan.fazla1;200199;Hatalı Adres Örneği 1;Kadıköy İstanbul;16.12.2025
+zeycan.fazla1;200200;Hatalı Adres Örneği 2;Büyükdere Cad No 100 İstanbul;18.11.2026
