@@ -169,7 +169,7 @@ const USERS = [
   { username: "zeycan.fazla1", label: "Zeycan Fazla", letter: "Z" },
   { username: "ilayda.mazi1", label: "İlayda Mazı", letter: "İ" }
 ];
-const CACHE_KEY = "ist_geo_cache_v3";
+const CACHE_KEY = "ist_geo_cache_v4";
 const BUCKETS = {
   NEVER:   { label: "Hiç",       color: "#7c3aed", prio: 5 },
   OVER_90: { label: "90+ Gün",   color: "#dc2626", prio: 4 },
@@ -338,6 +338,7 @@ const GENERIC = new Set(["organize", "sanayi", "bolgesi", "istanbul", "mahallesi
 const STREET_STOP = new Set(["yolu", "yol", "sanayi", "sitesi", "organize", "bolgesi", "ticaret", "merkezi", "mahallesi", "mah"]);
 const okWin = (p, win) => win.some(w => w !== p.district && !STREET_STOP.has(w)) || p.street.every(w => w === p.district || STREET_STOP.has(w));
 
+const joinSet = road => { const t = road.split(" "), s = new Set(); for (let i = 0; i < t.length; i++) for (let j = i + 1; j <= Math.min(t.length, i + 4); j++) s.add(t.slice(i, j).join("")); return s; };
 function verify(p, c, why) {
   const rej = m => { const k = m.split(" (")[0]; REJ[k] = (REJ[k] || 0) + 1; if (why) why.push(m); return null; };
   if (!IN_IST(c.lat, c.lng)) return rej("İstanbul dışında");
@@ -346,14 +347,15 @@ function verify(p, c, why) {
   if (!hasWord(full, p.district)) return rej("ilçe uyuşmuyor");
   const road = exo(normText(c.road || ""));
   if (!road) return rej("yol adı yok");
-  const rt = road.split(" ").map(t => STREET_TYPES[t]).find(Boolean);
+  const rt = road.split(" ").map(t => STREET_TYPES[t]).filter(Boolean).pop();   // "Plaj Yolu Sokak": tür en sondaki kelimedir
   const tm = !!(rt && (rt === "Sokak") !== (p.typeCanon === "Sokak"));   // sokak/cadde karışıklığı: reddetme, "alt" olarak işaretle
   const n = p.street.length;
   let ml = 0, fz = false;
+  const joined = joinSet(road);   // Valikonağı = Vali Konağı, Fevzi Paşa = Fevzipaşa
   outer: for (let len = n; len >= 1; len--)
     for (let a = n - len; a >= 0; a--) {
       const win = p.street.slice(a, a + len);
-      if (okWin(p, win) && win.every(w => hasWord(road, w))) { ml = len; break outer; }
+      if (okWin(p, win) && (win.every(w => hasWord(road, w)) || (win.join("").length >= 7 && joined.has(win.join(""))))) { ml = len; break outer; }
     }
   if (!ml) {
     const rtk = road.split(" ");
@@ -411,13 +413,23 @@ const qText = (p, street, withDoor = true) => {
   return [door, street, p.typeCanon, DIST[p.district], "İstanbul"].filter(Boolean).join(" ");
 };
 
+// ArcGIS yoğunlukta "başarılı" yanıtın içinde hata döndürebilir: bunu "adres yok" sayma, bekleyip yeniden dene
+async function arcJson(url) {
+  for (let i = 0; ; i++) {
+    try {
+      const res = await svcFetch("arc", url);
+      if (!res.ok) throw new Error("arcgis " + res.status);
+      const data = await res.json();
+      if (data.error || !Array.isArray(data.candidates)) { SVC.arc.err++; SVC.arc.last = (data.error && data.error.code) || "boş yanıt"; throw new Error("arcgis " + SVC.arc.last); }
+      return data;
+    } catch (e) { if (i >= 3) throw e; await sleep(1500 * 2 ** i); }
+  }
+}
 async function queryArc(text, p, area = false) {
   const url = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates" +
     "?f=json&maxLocations=8&countryCode=TUR&outFields=*&searchExtent=" + encodeURIComponent("27.95,40.8,29.95,41.6") +
     "&singleLine=" + encodeURIComponent(text);
-  const res = await svcFetch("arc", url);
-  if (!res.ok) throw new Error("arcgis " + res.status);
-  const data = await res.json();
+  const data = await arcJson(url);
   const types = area ? ["Locality", "POI"] : ["PointAddress", "StreetAddress", "StreetAddressExt", "StreetName", "StreetInt"];
   let best = null;
   for (const c of data.candidates || []) {
@@ -551,6 +563,33 @@ async function slowStage(p, best0) {
   return { best, errs };
 }
 
+// Kapı numarası haritada yoksa aynı caddedeki en yakın komşu kapıyı arar (önce aynı taraf: ±2, ±4...).
+// 4 kapıya kadar "near" (komşu kapı), daha uzağı "est" (tahmini, uyarı listesinde görünür).
+const probeMemo = new Map();
+function probeDoor(p, n) {
+  const st = variants(p)[0], k = [p.district, p.typeCanon, st, (p.neighN || []).join(" "), n].join("|");
+  if (!probeMemo.has(k)) {
+    const q = { ...p, door: String(n), doorNum: String(n) };
+    probeMemo.set(k, queryArc(qText(q, st), q).then(r => (r && r.quality === "exact" ? { ...r, n } : null)).catch(() => { probeMemo.delete(k); return null; }));
+  }
+  return probeMemo.get(k);
+}
+async function nearStage(p) {
+  const N = +p.doorNum;
+  if (!N) return null;
+  for (const d of [2, 4, 1, 6, 3, 8, 10]) {
+    let h = (await Promise.all([N - d, N + d].filter(n => n > 0).map(n => probeDoor(p, n)))).filter(Boolean);
+    if (!h.length) continue;
+    if (h.some(x => x.nb)) h = h.filter(x => x.nb);
+    const split = h.length > 1 && meters(h[0], h[1]) > 400;   // ilçede aynı adlı iki cadde: hangisi olduğu belli değil
+    const use = split ? [h[0]] : h, avg = f => use.reduce((s, x) => s + x[f], 0) / use.length;
+    return { lat: avg("lat"), lng: avg("lng"), quality: d <= 4 && !split ? "near" : "est", ml: h[0].ml, nb: h[0].nb,
+      matchedAddress: `Komşu kapı no: ${use.map(x => x.n).join(", ")} — ${h[0].matchedAddress}` };
+  }
+  return null;
+}
+const refine = async (p, r) => (r && r.quality === "street" && p.doorNum && (await nearStage(p))) || r;
+
 let saveTimer = null;
 function cacheSet(key, r) { geoCache[key] = r; clearTimeout(saveTimer); saveTimer = setTimeout(saveCache, 1500); }
 
@@ -586,7 +625,7 @@ const hideToast = () => $("toast").classList.remove("open");
 const say = (msg, pop) => { $("statusText").textContent = msg; if (pop) toast(msg); };
 
 function statusFor(quality, p) {
-  if (quality === "exact" || quality === "manual") return "ok";
+  if (quality === "exact" || quality === "manual" || quality === "near") return "ok";
   if (quality === "area" || quality === "alt" || quality === "fuzzy" || quality === "est") return "approx";
   if (quality === "street") return p.ok && p.doorNum ? "approx" : "ok";
   return "legacy"; // doğrulama bilgisi olmayan eski JSON
@@ -713,11 +752,12 @@ async function processGroups(gs, id, label, force = false) {
   const apply = (g, r, errs) => {
     if (g.quality === "manual") return;   // bu sırada elle düzeltildi
     if (!r) {
-      g.status = "fail";
+      g.status = "fail"; g.noSvc = !!errs;
       g.reason = errs ? "Adres servislerine ulaşılamadı, tekrar deneyin"
         : `"${g.parsed.streetOrigArr.join(" ")} ${g.parsed.typeCanon}" ${DIST[g.parsed.district]} ilçesinde bulunamadı (yazım farklı olabilir veya haritada kayıtlı değil)`;
       return;
     }
+    g.noSvc = false;
     g.coords = { lat: r.lat, lng: r.lng };
     g.quality = r.quality; g.matchedAddress = r.matchedAddress;
     g.status = statusFor(r.quality, g.parsed);
@@ -733,6 +773,7 @@ async function processGroups(gs, id, label, force = false) {
       ({ best: r, errs } = await arcStage(p));
       const weak = !r || r.quality === "alt" || r.quality === "fuzzy";
       if (!isGood(r, p) && weak) { g._arc = { r, errs }; slow.push(g); return; }
+      r = await refine(p, r);
       if (r) cacheSet(p.key, r);
     }
     apply(g, r, errs);
@@ -741,12 +782,26 @@ async function processGroups(gs, id, label, force = false) {
   });
   await pool(slow, 6, async g => {
     if (id !== runId) return;
-    const { best, errs } = await slowStage(g.parsed, g._arc.r);
+    let { best, errs } = await slowStage(g.parsed, g._arc.r);
+    best = await refine(g.parsed, best);
     if (best) cacheSet(g.parsed.key, best);
     apply(g, best, errs + g._arc.errs);
     done++; bar();
     if (done % 25 === 0) renderMarkers(false);
   });
+  // Servise ulaşılamadığı için kalanlar gerçek hata değildir: biraz bekleyip yavaşça bir kez daha dene
+  const again = todo.filter(g => g.noSvc);
+  if (again.length && id === runId) {
+    $("statusText").textContent = `${label}: servis yoğun, ${again.length} adres yeniden denenecek...`;
+    await sleep(15000);
+    await pool(again, 2, async g => {
+      if (id !== runId) return;
+      const a = await arcStage(g.parsed), s = isGood(a.best, g.parsed) ? { best: a.best, errs: 0 } : await slowStage(g.parsed, a.best);
+      const r = await refine(g.parsed, s.best);
+      if (r) cacheSet(g.parsed.key, r);
+      apply(g, r, a.errs + s.errs);
+    });
+  }
   estimateDoors(gs);
   saveCache();
   $("diag").textContent = "Sorgu özeti — " + svcSummary();
@@ -957,14 +1012,15 @@ function putFixes(d, fx) {
   for (const [k, f] of Object.entries(fx)) if (newer(f, d.fixes[k])) d.fixes[k] = f;
   for (const f of d.firms) { const x = d.fixes[parseAddress(f.address).key]; if (x) Object.assign(f, fixJson(x)); }
 }
+const firmsJson = ds => { const by = new Map(ds.groups.map(g => [g.key, g])); return ds.records.map(r => ({ code: r.code, name: r.name, address: r.address, lastVisit: r.lastVisit, ...coordJson(by.get(r.gkey)) })); };
 // Yeni yükleme: liste tamamen yazılır; bu sırada başkasının eklediği ban ve düzeltmeler korunur
 async function saveUpload(ds) {
-  const by = new Map(ds.groups.map(g => [g.key, g]));
   const d = await saveDoc(ds.owner, d => {
     d.uploadedAt = ds.uploadedAt;
-    d.firms = ds.records.map(r => ({ code: r.code, name: r.name, address: r.address, lastVisit: r.lastVisit, ...coordJson(by.get(r.gkey)) }));
+    d.firms = firmsJson(ds);
     putFixes(d, ds.fixes);
   }, `Veri güncelleme: ${ds.owner} (${ds.records.length} firma)`);
+  dropDraft(ds.owner);
   absorb(ds, d);
 }
 // Yalnızca bulunan konumları yazar; firma listesine ve elle düzeltmelere dokunmaz
@@ -1175,6 +1231,7 @@ function popupHtml(g, m) {
     : g.quality === "fuzzy" ? "⚠ Yazımı benzer bir yol bulundu (birebir aynı değil)"
     : g.status === "approx" ? "⚠ Yalnızca cadde/sokak düzeyinde eşleşti"
     : g.status === "legacy" ? "⚠ Doğrulama bilgisi yok (eski kayıt)"
+    : g.quality === "near" ? "✔ Komşu kapıdan bulundu (birkaç kapı fark edebilir)"
     : g.quality === "manual" ? "✔ Konum elle belirlendi"
     : g.quality === "street" ? "✔ Cadde/sokak doğrulandı (adreste kapı no yok)" : "✔ Kapı numarası doğrulandı";
   const dir = `https://www.google.com/maps/dir/?api=1&destination=${g.coords.lat},${g.coords.lng}&travelmode=driving`;
@@ -1213,7 +1270,7 @@ function renderMarkers(fit = true) {
   const show = [], at = new Map(), pos = g => g.coords.lat.toFixed(5) + "," + g.coords.lng.toFixed(5);
 
   for (const g of groups) {
-    if (hidden.has(g.owner) || !g.coords || (strict && g.status === "approx")) continue;
+    if (hidden.has(g.owner) || !g.coords || (strict && (g.status === "approx" || g.quality === "near"))) continue;
     const m = g.companies.filter(c => {
       if (c.banned || (selBuckets.size && !selBuckets.has(c.bucketKey)) || (q && !c._hay.includes(q))) return false;
       const mk = markOf(c);
@@ -1247,7 +1304,7 @@ function renderIssues() {
   const own = o => `<span class="own">${esc(userOf(o).letter)}</span>`;
   const names = g => own(g.owner) + live(g).map(c => `${esc(c.code)} - ${esc(c.name)}`).join(", ");
   const link = g => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.address + " İstanbul")}" target="_blank" rel="noopener noreferrer">Google Maps'te ara</a>`;
-  const line = (g, extra = "") => `<div><b>${names(g)}</b><br>${esc(g.address)}<br><i>${esc(g.reason)}${extra}</i> · ${link(g)} · <a href="https://sehirharitasi.ibb.gov.tr/" target="_blank" rel="noopener noreferrer" data-copy="${esc(g.address)}">İBB haritasında ara</a> · <a href="#" class="fixbtn" data-key="${esc(g.id)}">Haritada işaretle</a></div>`;
+  const line = (g, extra = "") => `<div><b>${names(g)}</b><br>${esc(g.address)}<br><i>${esc(g.reason)}${extra}</i> · ${link(g)} · <a href="#" class="fixbtn" data-key="${esc(g.id)}">Haritada işaretle</a></div>`;
   for (const g of groups) {
     if (hidden.has(g.owner) || !live(g).length) continue;
     if (g.status === "fail") errs.push(line(g));
@@ -1267,16 +1324,17 @@ function renderIssues() {
 function renderSummary() {
   $("summary").innerHTML = OWNERS.filter(o => DS[o]).map(o => {
     const ds = DS[o];
-    let ok = 0, st = 0, ar = 0, es = 0, ot = 0, bad = 0, pend = 0, ban = 0;
+    let ok = 0, nr = 0, ns = 0, st = 0, ar = 0, es = 0, ot = 0, bad = 0, pend = 0, ban = 0;
     for (const g of ds.groups) {
       const n = g.companies.filter(c => !c.banned).length;
       ban += g.companies.length - n;
-      if (g.status === "fail") bad += n;
+      if (g.status === "fail") { if (g.noSvc) ns += n; else bad += n; }
       else if (g.status === "approx") { if (g.quality === "street") st += n; else if (g.quality === "area") ar += n; else if (g.quality === "est") es += n; else ot += n; }
+      else if (g.quality === "near") nr += n;
       else if (g.coords) ok += n;
       else pend += n;
     }
-    const parts = [[ok, "kesin"], [st, "cadde düzeyi"], [es, "tahmini"], [ar, "bölge düzeyi"], [ot, "benzer/tür farklı"], [bad, "hatalı"], [pend, "bekliyor"], [ban, "banlı"]].filter(x => x[0]).map(x => x.join(" "));
+    const parts = [[ok, "kesin"], [nr, "komşu kapıda"], [st, "cadde düzeyi"], [es, "tahmini"], [ar, "bölge düzeyi"], [ot, "benzer/tür farklı"], [bad, "hatalı"], [ns, "servise ulaşılamadı (yeniden deneyin)"], [pend, "bekliyor"], [ban, "banlı"]].filter(x => x[0]).map(x => x.join(" "));
     return `<div><span class="own">${esc(userOf(o).letter)}</span><b>${esc(first(o))}</b>: ${ds.records.length ? `${ds.records.length - ban} firma — ${parts.join(", ")}` : "kayıtlı veri yok"}</div>`;
   }).join("");
 }
@@ -1308,6 +1366,22 @@ async function prepare(ds) {
   applyFixes(ds);
 }
 
+// Kaydedilemeyen yükleme bu cihazda taslak olarak durur; sayfa yenilenince kaybolmaz, anahtar girilince gönderilir
+const draftKey = o => "ist_draft_" + o;
+const dropDraft = o => { try { localStorage.removeItem(draftKey(o)); } catch {} };
+const keepDraft = ds => lsSet(draftKey(ds.owner), JSON.stringify({ v: 2, uploadedAt: ds.uploadedAt, firms: firmsJson(ds) }));
+// Uygulamaya geri dönüldüğünde (ve açıkken dakikada bir) başka cihazdan kaydedilen değişiklikleri al
+let lastSync = 0, syncSig = "", busy = 0;
+const sigOf = d => [d.uploadedAt, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length].join(",");
+async function checkSync() {
+  const idle = () => currentUser && !busy && !fixId && !document.hidden && !(map && curPopup && map.hasLayer(curPopup));
+  if (!idle() || Date.now() - lastSync < 30000) return;
+  lastSync = Date.now();
+  const id = runId, docs = await Promise.all(OWNERS.map(o => loadDoc(o)));
+  if (id !== runId || !idle() || docs.some(d => d.bad) || OWNERS.some(o => readLs(draftKey(o)).uploadedAt)) return;
+  if (docs.map(sigOf).join("|") !== syncSig) openUser(currentUser);
+}
+
 async function openUser(rawQuery) {
   const user = resolveUser(rawQuery);
   if (!user) { say("Lütfen listeden bir kullanıcı seçin."); return; }
@@ -1327,6 +1401,15 @@ async function openUser(rawQuery) {
 
   const docs = await Promise.all(OWNERS.map(o => loadDoc(o)));
   if (id !== runId) return;
+  lastSync = Date.now(); syncSig = docs.map(sigOf).join("|");
+  const drafts = [];
+  OWNERS.forEach((o, i) => {
+    const t = readLs(draftKey(o));
+    if (!t.uploadedAt) return;
+    if (t.uploadedAt <= docs[i].uploadedAt) { dropDraft(o); return; }   // daha yeni liste kaydedilmiş
+    docs[i] = { ...docs[i], uploadedAt: t.uploadedAt, recs: recsFromJson(t.firms || []), bad: false };
+    drafts.push(o);
+  });
   const next = {};
   OWNERS.forEach((o, i) => { next[o] = makeDs(o, docs[i]); });
   await Promise.all(OWNERS.map(o => prepare(next[o])));
@@ -1335,6 +1418,13 @@ async function openUser(rawQuery) {
   syncAll(); renderBanList(); renderAll();
   const badOnes = OWNERS.filter((o, i) => docs[i].bad);
   let msg = badOnes.length ? `⚠ Veri okunamadı: ${badOnes.map(first).join(", ")}. İnternet bağlantısını kontrol edip yenileyin.` : records.length ? "Hazır." : "Kayıtlı veri yok. Aşağıdan veri yükleyin.";
+  if (drafts.length) {
+    msg = `⚠ ${drafts.map(first).join(" ve ")} listesi yalnızca bu cihazda duruyor, telefonda ve diğer cihazlarda görünmez. Kayıt ayarları bölümüne GitHub anahtarını girin.`;
+    if (canSave() && confirm(`Bu cihazda bekleyen liste var: ${drafts.map(first).join(", ")}. Tüm cihazlarda görünmesi için şimdi kaydedilsin mi?`)) {
+      msg = "";
+      for (const o of drafts) { msg += `${first(o)}:` + await trySave(() => saveUpload(DS[o]), " ✔ kaydedildi, diğer cihazlarda yaklaşık 1 dakika içinde görünür. "); if (id !== runId) return; }
+    }
+  }
   say(msg);
   for (const o of OWNERS) {
     const ds = DS[o];
@@ -1357,7 +1447,7 @@ async function openUser(rawQuery) {
 // renkler yeni tarihe göre yeniden hesaplanır. Elle işaretlenen konumlar da aylar arası korunur.
 function applyKnownCoords(rows, old) {
   const known = new Map();
-  for (const r of old) if (typeof r.lat === "number" && ["exact", "street", "manual", "area", "alt", "fuzzy"].includes(r.quality)) {
+  for (const r of old) if (typeof r.lat === "number" && ["exact", "near", "street", "manual", "area", "alt", "fuzzy"].includes(r.quality)) {
     const k = parseAddress(r.address).key, c = known.get(k);
     if (!c || r.quality === "manual" || c.quality !== "manual") known.set(k, r);
   }
@@ -1415,11 +1505,14 @@ async function adminProcess() {
     if (!(await processGroups(DS[o].groups, id, first(o)))) return;
     renderAll(false);
     say(`${first(o)}: GitHub'a kaydediliyor...`);
+    keepDraft(DS[o]);
     out.push(info[o] + await trySave(() => saveUpload(DS[o]), " ✔ kaydedildi"));
     if (id !== runId) return;
   }
   renderBanList(); renderAll(false);
-  say(out.join(" · ") + (canSave() ? " — diğer cihazlarda yaklaşık 1 dakika içinde görünür." : ""));
+  const wait = owners.some(o => readLs(draftKey(o)).uploadedAt);
+  say(out.join(" · ") + (wait ? "" : " — diğer cihazlarda yaklaşık 1 dakika içinde görünür."));
+  if (wait) toast("⚠ Liste yalnızca bu cihazda duruyor. Telefonda da görünmesi için Kayıt ayarları bölümüne GitHub anahtarını girin.");
 }
 
 async function retryFailed() {
@@ -1548,8 +1641,12 @@ ui.addEventListener("input", () => renderDropdown(ui.value));
 ui.addEventListener("keydown", e => { if (e.key === "Enter") openUser(ui.value); });
 $("userDropdown").addEventListener("click", e => { const o = e.target.closest(".uopt"); if (o) openUser(o.dataset.user); });
 document.addEventListener("click", e => { if (!e.target.closest(".picker")) $("userDropdown").classList.remove("open"); });
-$("loadBtn").addEventListener("click", adminProcess);
-$("retryBtn").addEventListener("click", retryFailed);
+const guarded = fn => async () => { busy++; try { await fn(); } finally { busy--; } };
+const runUpload = guarded(adminProcess);
+$("loadBtn").addEventListener("click", runUpload);
+$("retryBtn").addEventListener("click", guarded(retryFailed));
+document.addEventListener("visibilitychange", checkSync);
+setInterval(checkSync, 60000);
 $("targetUser").addEventListener("change", renderFormatHelp);
 $("markFilter").addEventListener("change", () => renderMarkers());
 $("banOpenBtn").addEventListener("click", () => { renderBanModal(); $("banModal").classList.add("open"); });
@@ -1558,10 +1655,6 @@ $("banModal").addEventListener("click", e => { if (e.target === $("banModal")) $
 $("banSearch").addEventListener("input", renderBanModal);
 $("banTable").addEventListener("click", e => { const a = e.target.closest("[data-unban]"); if (a) unbanFirm(a.dataset.owner, a.dataset.unban); });
 $("dbSaveBtn").addEventListener("click", saveDbConfig);
-document.addEventListener("click", e => {
-  const a = e.target.closest("[data-copy]");
-  if (a) { try { navigator.clipboard.writeText(a.dataset.copy); say("Adres kopyalandı; İBB haritasının arama kutusuna yapıştırabilirsiniz."); } catch {} }
-});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
   if (!b || b.tagName === "INPUT") return;
@@ -1581,7 +1674,7 @@ $("csvFile").addEventListener("change", async e => {
   if (txt.includes("\uFFFD")) txt = new TextDecoder("windows-1254").decode(buf); // Excel CSV
   $("rawInput").value = txt;
   e.target.value = "";   // aynı dosya yeniden seçilebilsin
-  adminProcess();
+  runUpload();
 });
 $("targetUser").innerHTML = USERS.map(u => `<option value="${esc(u.username)}">Yalnızca ${esc(u.label)} (${esc(u.username)})</option>`).join("") + `<option value="${BOTH}">İkisi birden (tek dosyada iki kullanıcı)</option>`;
 function renderFormatHelp() {
