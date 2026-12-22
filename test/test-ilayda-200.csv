@@ -1,0 +1,201 @@
+﻿Kod;Firma Adı;Adres;Son Ziyaret
+100001;Test Pınar Mühendislik;Bağdat Cad. No: 415 Kadıköy / İstanbul;04.04.2026
+100002;Test Yıldız Gıda;Barış Mah. Belediye Cad. A Blok No:34 Beylikdüzü/İstanbul;14.11.2026
+100003;Test Ufuk Mühendislik;Şehit Kamil Balkan Caddesi No:70 Zemin Kat Bayrampaşa İstanbul;04.12.2026
+100004;Test Ege Endüstri;Türker Cad No 37 Ümraniye İstanbul;
+100005;Test Altın Elektrik;Beştelsiz Mah 58. Bulvar Cad Zeytinburnu İstanbul;20.10.2026
+100006;Test Bakır Yapı Market;Bereketzade Mah. Bankalar Cad. No:9 Kat:9 Daire:4 Beyoğlu/İstanbul;29.11.2026
+100007;Test Çınar Yapı Market;Eyüp Merkez Mah Silahtarağa Cad No:16/12 Eyüpsultan İstanbul;28.09.2026
+100008;Test Toros Döküm;Beylerbeyi Cad No 27 Üsküdar İstanbul;25.09.2026
+100009;Test Lale Metal;İçerenköy Mah Bostancı Yolu Cad Ataşehir İstanbul;14.10.2026
+100010;Test Bozkır Makina;Abdurrahmangazi Mah Fatih Bulvari No 80 Sultanbeyli Istanbul;24.09.2026
+100011;Test Defne Savunma Yan San.;Merkez Mah. Doğan Araslı Bulvarı. A Blok No:192 Esenyurt/İstanbul;08.11.2026
+100012;Test Bakır Lojistik;Mahmutbey Mah. Taşocağı Cad. A Blok No:76 Bağcılar/İstanbul;08.05.2026
+100013;Test Demir Mühendislik;Cennet Mah Yavuz Sultan Selim Cad Küçükçekmece İstanbul;05.06.2026
+100014;Test Rüzgar Endüstri;Halaskargazi Mah Halaskargazi Cad No 172 Şişli İstanbul;11.11.2026
+100015;Test Zirve Döküm;Balibey Mah Üsküdar Cad No:39/3 Şile İstanbul;10.01.2026
+100016;Test Zirve Hırdavat;Turkali Mah Ihlamurdere Cad No 32 Besiktas Istanbul;13.12.2026
+100017;Test Anka Döküm;Altaycesme Mah Ataturk Cad No 100 Maltepe Istanbul;06.10.2026
+100018;Test Doruk Döküm;NIZAM MAH Çankaya Cad NO:20 ADALAR İSTANBUL;
+100019;Test Kaya Mühendislik;Aksaray Mah Atatürk Bulvarı Fatih İstanbul;07.11.2026
+100020;Test Doruk Kimya;Maslak Mah Ahi Evran Cad No 5 Sariyer Istanbul;29.10.2026
+100021;Test Çınar Plastik;Caddebostan Mah Plaj Yolu Sok No 22 Kadıköy İstanbul;28.10.2026
+100022;Test Akdeniz Tekstil;Ethem Efendi Caddesi No:51 Zemin Kat Kadıköy İstanbul;
+100023;Test Doruk Endüstri;Balmumcu Mah Gazi Umur Paşa Sok Beşiktaş İstanbul;06.12.2026
+100024;Test Köprü Endüstri;Balmumcu Mah Gazi Umur Pasa Sok No 12 Besiktas Istanbul;14.09.2026
+100025;Test Vadi Endüstri;MERKEZ MAH Fevzi Çakmak Cad NO:69 GÜNGÖREN İSTANBUL;09.12.2026
+100026;Test Ufuk Hırdavat;Kordonboyu Mah Ankara Cad No 123 Kartal İstanbul;17.11.2026
+100027;Test Vadi Lojistik;Kemankeş Karamustafapaşa Mah. Kemankeş Cad. A Blok No:56 Beyoğlu/İstanbul;18.10.2026
+100028;Test Kuzey Otomotiv;Teşvikiye Caddesi No:27 Zemin Kat Şişli İstanbul;13.12.2026
+100029;Test Zirve Endüstri;Atatürk Mah. Ataşehir Bulvarı. A Blok No:17 Ataşehir/İstanbul;19.12.2026
+100030;Test Doruk Savunma Yan San.;İkitelli OSB. Süleyman Demirel Bulvarı. A Blok No:3 Başakşehir/İstanbul;14.12.2026
+100031;Test Kuzey Gıda;Teşvikiye Caddesi No:101 Zemin Kat Şişli İstanbul;20.10.2026
+100032;Test Toros Lojistik;Esentepe Mah Büyükdere Cad No 194 Şişli İstanbul;25.11.2026
+100033;Test Demir Savunma Yan San.;BAĞLAR MAH Koçman Cad NO:57 BAĞCILAR İSTANBUL;02.12.2026
+100034;Test Lale Kimya;Gayrettepe Mah Barbaros Bulvari No 111 Besiktas Istanbul;29.11.2026
+100035;Test Selvi Endüstri;Divanyolu Caddesi No:112 Zemin Kat Fatih İstanbul;09.12.2025
+100036;Test Ege Tekstil;Aydınlı Mah Tuzla Cad No:33/20 Tuzla İstanbul;
+100037;Test Ufuk Elektrik;Köybaşı Cad No 120 Sarıyer İstanbul;
+100038;Test Güneş Mühendislik;Kılıçali Paşa Mah Meclisi Mebusan Cad No 56 Beyoğlu İstanbul;
+100039;Test Bakır Hırdavat;Abdi İpekçi Cad No 57 Şişli İstanbul;
+100040;Test Doruk Tekstil;Bebek Mah Cevdet Paşa Cad No:62/17 Beşiktaş İstanbul;10.12.2025
+100041;Test Vadi Hırdavat;Gültepe Mah Talatpaşa Cad No:12/20 Kağıthane İstanbul;09.11.2026
+100042;Test Kaya Kimya;Ömer Avni Mah İnönü Cad No:47/4 Beyoğlu İstanbul;24.10.2026
+100043;Test Pınar Makina;Fevzi Çakmak Cad No 6 Güngören İstanbul;24.11.2026
+100044;Test Defne Kimya;Cumhuriyet Cad No 25 Şişli İstanbul;23.11.2026
+100045;Test Lale Ambalaj;Caferağa Mah Moda Cad Kadıköy İstanbul;30.10.2026
+100046;Test Yıldız Yapı Market;Ertuğrul Gazi Cad. No: 13 Başakşehir / İstanbul;23.09.2026
+100047;Test Güneş Kimya;Gayrettepe Mah. Barbaros Bulvarı. A Blok No:137 Beşiktaş/İstanbul;
+100048;Test Anka Makina;Yeniköy Mah Köybaşı Cad No:161/14 Sarıyer İstanbul;03.11.2026
+100049;Test Altın Otomotiv;Barış Mah. Belediye Cad. A Blok No:40 Beylikdüzü/İstanbul;27.05.2026
+100050;Test Lale Otomotiv;Kavacık Mah Fatih Sultan Mehmet Cad Beykoz İstanbul;07.09.2026
+100051;Test Ege Elektrik;İkitelli OSB Süleyman Demirel Bulvarı Başakşehir İstanbul;26.09.2026
+100052;Test Rüzgar Gıda;YUKARI MAH Üsküdar Cad NO:27 KARTAL İSTANBUL;06.08.2026
+100053;Test Ufuk Lojistik;Halk Cad No 32 Ataşehir İstanbul;13.03.2026
+100054;Test Deniz Yapı Market;Çengelköy Cad. No: 24 Üsküdar / İstanbul;30.08.2026
+100055;Test Ege Ambalaj;YÜZYIL MAH Matbaacılar Cad NO:23 BAĞCILAR İSTANBUL;14.11.2026
+100056;Test Mavi Gıda;İncirli Cad No 61 Bakırköy İstanbul;02.12.2026
+100057;Test Mavi Metal;Abdurrahmangazi Mah Fatih Bulvarı No:139/7 Sultanbeyli İstanbul;01.03.2026
+100058;Test Altın Tekstil;Yıldırım Beyazıt Caddesi No:111 Zemin Kat Bahçelievler İstanbul;04.10.2026
+100059;Test Deniz Makina;Kısıklı Caddesi No:20 Zemin Kat Üsküdar İstanbul;12.02.2026
+100060;Test Vadi Plastik;Ferhatpaşa Mah Atatürk Cad Çatalca İstanbul;30.07.2026
+100061;Test Selvi Gıda;Kaynarca Mah Tersane Kavşağı Cad No 38 Pendik İstanbul;04.12.2026
+100062;Test Meltem Ticaret;Ömer Avni Mah İnönü Cad No:47/4 Beyoğlu İstanbul;31.10.2026
+100063;Test Defne Hırdavat;Söğütlüçeşme Cad. No: 21 Kadıköy / İstanbul;28.10.2026
+100064;Test Köprü Kimya;Adnan Kahveci Bulvarı No 54 Bahçelievler İstanbul;02.10.2026
+100065;Test Bakır Otomotiv;Türkali Mah. Ihlamurdere Cad. A Blok No:108 Beşiktaş/İstanbul;30.10.2026
+100066;Test Güneş Metal;Kılıçali Paşa Mah Meclisi Mebusan Cad No:102/8 Beyoğlu İstanbul;
+100067;Test Ufuk Metal;Merkez Mah Şile Yolu Cad No:37/3 Çekmeköy İstanbul;04.10.2026
+100068;Test Kaya Endüstri;Samandira Mah Osmangazi Cad No 7 Sancaktepe Istanbul;12.04.2026
+100069;Test Mavi Tekstil;Teşvikiye Mah Abdi İpekçi Cad No 43 Şişli İstanbul;12.11.2026
+100070;Test Köprü Plastik;Başak Mah Ertuğrul Gazi Cad No:18/17 Başakşehir İstanbul;
+100071;Test Bozkır Lojistik;Bağdat Caddesi No:411 Zemin Kat Maltepe İstanbul;
+100072;Test Zirve Lojistik;İçerenköy Mah Bostancı Yolu Cad No 30 Ataşehir İstanbul;10.12.2026
+100073;Test Selvi Döküm;Teşvikiye Mah Teşvikiye Cad No 33 Şişli İstanbul;21.12.2026
+100074;Test Pınar Yapı Market;Yenibosna Mah Yıldırım Beyazıt Cad Bahçelievler İstanbul;
+100075;Test Köprü Hırdavat;Ankara Caddesi No:46 Zemin Kat Fatih İstanbul;23.11.2026
+100076;Test Anka Kimya;Alemdar Caddesi No:27 Zemin Kat Fatih İstanbul;02.12.2026
+100077;Test Kaya Lojistik;Merkezefendi Mah Mevlana Cad Zeytinburnu İstanbul;15.05.2026
+100078;Test Çınar Endüstri;Kemankeş Karamustafapaşa Mah Kemankeş Cad No 59 Beyoğlu İstanbul;
+100079;Test Altın Savunma Yan San.;Halk Cad. No: 44 Ataşehir / İstanbul;06.11.2026
+100080;Test Köprü Gıda;Merkez Mah Doğan Araslı Bulvarı No 139 Esenyurt İstanbul;15.07.2026
+100081;Test Yıldız Hırdavat;Alibeyköy Mah Atatürk Cad No:32/5 Eyüpsultan İstanbul;07.06.2026
+100082;Test Altın Plastik;MECIDIYEKÖY MAH Şehit Ahmet Sok NO:2 ŞİŞLİ İSTANBUL;30.09.2026
+100083;Test Altın Gıda;KISIKLI MAH Alemdağ Cad NO:46 ÜSKÜDAR İSTANBUL;
+100084;Test Akdeniz Yapı Market;Cevizlik Mah İncirli Cad Bakırköy İstanbul;19.12.2026
+100085;Test Güneş Gıda;TEŞVIKIYE MAH Rumeli Cad NO:71 ŞİŞLİ İSTANBUL;18.11.2026
+100086;Test Lale Yapı Market;ŞIRINEVLER MAH Mahmutbey Cad NO:54 BAHÇELİEVLER İSTANBUL;03.11.2026
+100087;Test Ege Gıda;Bankalar Caddesi No:28 Zemin Kat Beyoğlu İstanbul;18.11.2026
+100088;Test Demir Plastik;Kağıthane Cad. No: 42 Kağıthane / İstanbul;13.12.2026
+100089;Test Kaya Ambalaj;Nispetiye Cad. No: 91 Beşiktaş / İstanbul;24.12.2025
+100090;Test Ufuk Makina;Göktürk Merkez Mah. İstanbul Cad. A Blok No:60 Eyüpsultan/İstanbul;21.06.2026
+100091;Test Toros Metal;Cennet Mah. Yavuz Sultan Selim Cad. A Blok No:41 Küçükçekmece/İstanbul;27.09.2026
+100092;Test Çınar Tekstil;Köybaşı Cad No 120 Sarıyer İstanbul;17.11.2026
+100093;Test Toros Plastik;Eski Edirne Asfaltı Cad. No: 425 Gaziosmanpaşa / İstanbul;24.09.2026
+100094;Test Rüzgar Mühendislik;Yesilkoy Mah Istasyon Cad No 46 Bakirkoy Istanbul;06.12.2026
+100095;Test Selvi Makina;Merkez Mah Kağıthane Cad No 84 Kağıthane İstanbul;
+100096;Test Çınar Metal;MOLLA GÜRANI MAH Turgut Özal Millet Cad NO:98 FATİH İSTANBUL;24.10.2026
+100097;Test Ufuk Otomotiv;Esenşehir Mah. Kürkçüler Cad. A Blok No:49 Ümraniye/İstanbul;
+100098;Test Demir Gıda;Hobyar Mah Ankara Cad No 59 Fatih İstanbul;21.10.2026
+100099;Test Anka Yapı Market;Teşvikiye Mah Valikonağı Cad No 141 Şişli İstanbul;
+100100;Test Altın Hırdavat;Sinanpaşa Mah Ortabahçe Cad No:10/1 Beşiktaş İstanbul;06.12.2026
+100101;Test Yıldız Metal;Üsküdar Cad. No: 34 Şile / İstanbul;15.10.2026
+100102;Test Bozkır Plastik;Merkez Mah. Cumhuriyet Meydanı Cad. No:22 Kat:4 Daire:10 Gaziosmanpaşa/İstanbul;30.10.2026
+100103;Test Kuzey Lojistik;POSTANE MAH Rauf Orbay Cad NO:41 TUZLA İSTANBUL;06.04.2026
+100104;Test Lale Makina;Adnan Kahveci Mah. Osmanlı Cad. No:45 Kat:8 Daire:25 Beylikdüzü/İstanbul;02.11.2026
+100105;Test Toros Mühendislik;Ankara Cad. No: 80 Kartal / İstanbul;
+100106;Test Akdeniz Makina;Göktürk Merkez Mah İstanbul Cad No 28 Eyüpsultan İstanbul;03.10.2026
+100107;Test Poyraz Ticaret;Gültepe Mah Talatpaşa Cad No:12/20 Kağıthane İstanbul;06.12.2026
+100108;Test Ege Yapı Market;Caferağa Mah. Moda Cad. No:51 Kat:8 Daire:10 Kadıköy/İstanbul;
+100109;Test Toros Elektrik;Bebek Mah. Cevdet Paşa Cad. No:76 Kat:3 Daire:18 Beşiktaş/İstanbul;25.09.2026
+100110;Test Anka Ambalaj;Paşa Cad No 29 Bayrampaşa İstanbul;26.10.2026
+100111;Test Pınar Endüstri;Sefakoy Mah Ahmet Kocabiyik Sok No 5 Kucukcekmece Istanbul;06.11.2026
+100112;Test Rüzgar Tekstil;Paşa Cad. No: 28 Bayrampaşa / İstanbul;
+100113;Test Altın Mühendislik;MERKEZ MAH Reşitpaşa Cad NO:21 AVCILAR İSTANBUL;
+100114;Test Lale Hırdavat;İstanbul Caddesi No:43 Zemin Kat Bakırköy İstanbul;08.11.2026
+100115;Test Selvi Otomotiv;Doğu Mah Gazipaşa Cad No 28 Pendik İstanbul;09.10.2026
+100116;Test Defne Makina;GÖZTEPE MAH Fahrettin Kerim Gökay Cad NO:126 KADIKÖY İSTANBUL;02.10.2026
+100117;Test Bakır Gıda;Aksaray Mah. Atatürk Bulvarı. No:163 Kat:5 Daire:2 Fatih/İstanbul;24.12.2025
+100118;Test Çınar Döküm;Zeytinlik Mah İstanbul Cad Bakırköy İstanbul;
+100119;Test Lale Döküm;Tomtom Mah İstiklal Cad No 223 Beyoğlu İstanbul;07.12.2026
+100120;Test Defne Tekstil;Vodina Caddesi No:43 Zemin Kat Fatih İstanbul;
+100121;Test Ege Mühendislik;Cevizli Mah Bağdat Cad Kartal İstanbul;
+100122;Test Çınar Kimya;Ali Çetinkaya Cad. No: 79 Silivri / İstanbul;06.12.2026
+100123;Test Ufuk Savunma Yan San.;Haydar Aliyev Cad. No: 69 Sarıyer / İstanbul;12.01.2026
+100124;Test Zirve Tekstil;Arnavutköy Mah. Bebek Arnavutköy Cad. No:50 Kat:3 Daire:3 Beşiktaş/İstanbul;06.03.2026
+100125;Test Çınar Mühendislik;Atatürk Cad No 28 Kadıköy İstanbul;06.11.2026
+100126;Test Vadi Gıda;Sefakoy Mah Ahmet Kocabiyik Sok No 14 Kucukcekmece Istanbul;06.11.2026
+100127;Test Mavi Endüstri;Alemdağ Caddesi No:50 Zemin Kat Ümraniye İstanbul;06.10.2026
+100128;Test Bozkır Elektrik;Küçükbakkalköy Mah. Kayışdağı Cad. A Blok No:117 Ataşehir/İstanbul;
+100129;Test Mavi Yapı Market;Merkez Mah. Fatih Cad. No:74 Kat:8 Daire:18 Arnavutköy/İstanbul;24.09.2026
+100130;Test Kuzey Elektrik;Kirecburnu Mah Kirecburnu Cad No 47 Sariyer Istanbul;
+100131;Test Rüzgar Lojistik;Ahi Evran Caddesi No:10 Zemin Kat Sarıyer İstanbul;15.10.2026
+100132;Test Bozkır Döküm;Kısıklı Mah. Alemdağ Cad. No:41 Kat:3 Daire:4 Üsküdar/İstanbul;
+100133;Test Kaya Savunma Yan San.;Adnan Kahveci Mah Osmanlı Cad No:4/13 Beylikdüzü İstanbul;28.09.2026
+100134;Test Demir Endüstri;Atatürk Mah Ataşehir Bulvarı No 21 Ataşehir İstanbul;28.10.2026
+100135;Test Deniz Ambalaj;ŞIRINEVLER MAH Mahmutbey Cad NO:52 BAHÇELİEVLER İSTANBUL;22.11.2026
+100136;Test Güneş Savunma Yan San.;Cihangir Mah. Sıraselviler Cad. A Blok No:50 Beyoğlu/İstanbul;23.09.2026
+100137;Test Doruk Metal;Maslak Mah Büyükdere Cad No:241/10 Sarıyer İstanbul;08.04.2026
+100138;Test Vadi Tekstil;Caferaga Mah Bahariye Cad No 29 Kadikoy Istanbul;07.11.2026
+100139;Test Bakır Mühendislik;Beylerbeyi Mah Beylerbeyi Cad No 35 Uskudar Istanbul;
+100140;Test Ege Döküm;Yüzyıl Mah Matbaacılar Cad Bağcılar İstanbul;19.12.2026
+100141;Test Çınar Savunma Yan San.;CIHANGIR MAH Namık Kemal Cad NO:24 AVCILAR İSTANBUL;28.02.2026
+100142;Test Lale Savunma Yan San.;Karadeniz Mah Eski Edirne Asfaltı Cad Gaziosmanpaşa İstanbul;19.12.2026
+100143;Test Yakamoz Ticaret;Bebek Mah Cevdet Paşa Cad No:62/17 Beşiktaş İstanbul;30.09.2026
+100144;Test Kaya Gıda;Nuhkuyusu Cad. No: 34 Üsküdar / İstanbul;
+100145;Test Köprü Döküm;Fenerbahçe Mah. Fener Kalamış Cad. No:84 Kat:8 Daire:27 Kadıköy/İstanbul;
+100146;Test Toros Ambalaj;Merkez Mah. Bosna Bulvarı. No:108 Kat:2 Daire:12 Sultanbeyli/İstanbul;20.10.2026
+100147;Test Yıldız Makina;Cebeci Mah Eski Edirne Asfaltı Cad No 520 Sultangazi İstanbul;01.11.2026
+100148;Test Bakır Plastik;Ferhatpaşa Mah Atatürk Cad Çatalca İstanbul;08.10.2026
+100149;Test Doruk Elektrik;Plaj Yolu Sok No 13 Kadıköy İstanbul;16.05.2026
+100150;Test Papatya Ticaret;Abdi İpekçi Cad No 57 Şişli İstanbul;24.09.2026
+100151;Test Toros Tekstil;Halaskargazi Mah Halaskargazi Cad No 89 Sisli Istanbul;04.12.2026
+100152;Test Ufuk Endüstri;Batı Mah. Ankara Cad. A Blok No:117 Pendik/İstanbul;04.11.2026
+100153;Test Köprü Metal;Bayraktar Bulvarı No 20 Ümraniye İstanbul;06.12.2026
+100154;Test Ufuk Gıda;Kısıklı Caddesi No:97 Zemin Kat Üsküdar İstanbul;07.06.2026
+100155;Test Zirve Metal;Cevizlik Mah İstasyon Cad No:11/12 Bakırköy İstanbul;16.11.2026
+100156;Test Doruk Ambalaj;Cumhuriyet Meydanı Cad No 7 Gaziosmanpaşa İstanbul;22.10.2026
+100157;Test Lale Mühendislik;Merkez Mah. Fevzi Paşa Cad. No:40 Kat:4 Daire:7 Beykoz/İstanbul;02.10.2026
+100158;Test Altın Makina;Vatan Cad. No: 77 Kağıthane / İstanbul;24.11.2026
+100159;Test Mavi Otomotiv;Cebeci Mah Eski Edirne Asfaltı Cad No:853/15 Sultangazi İstanbul;13.12.2026
+100160;Test Toros Hırdavat;Yeşilköy Mah. İstasyon Cad. No:72 Kat:8 Daire:17 Bakırköy/İstanbul;02.12.2026
+100161;Test Anka Lojistik;Sinanpaşa Mah. Ortabahçe Cad. No:11 Kat:8 Daire:6 Beşiktaş/İstanbul;20.04.2026
+100162;Test Deniz Endüstri;Tomtom Mah İstiklal Cad No 223 Beyoğlu İstanbul;15.02.2026
+100163;Test Deniz Lojistik;Atatürk Cad No 16 Kadıköy İstanbul;13.10.2026
+100164;Test Zirve Plastik;Beyazit Mah Yeniceriler Cad No 54 Fatih Istanbul;31.08.2026
+100165;Test Defne Lojistik;BEŞTELSIZ MAH 58. Bulvar Cad NO:31 ZEYTİNBURNU İSTANBUL;18.05.2026
+100166;Test Altın Ambalaj;Tesvikiye Mah Rumeli Cad No 84 Sisli Istanbul;
+100167;Test Zirve Yapı Market;Fevzi Paşa Cad. No: 22 Fatih / İstanbul;09.12.2026
+100168;Test Güneş Hırdavat;Kavacık Mah Fatih Sultan Mehmet Cad No 19 Beykoz İstanbul;01.07.2026
+100169;Test Deniz Hırdavat;Merkez Mah. Fevzi Paşa Cad. No:40 Kat:4 Daire:7 Beykoz/İstanbul;26.11.2026
+100170;Test Altın Döküm;Cihangir Mah. Namık Kemal Cad. A Blok No:56 Avcılar/İstanbul;09.10.2026
+100171;Test Defne Plastik;Harbiye Mah Cumhuriyet Cad No 155 Şişli İstanbul;06.02.2026
+100172;Test Defne Yapı Market;Ali Kuşçu Mah. Fevzi Paşa Cad. No:79 Kat:6 Daire:25 Fatih/İstanbul;27.10.2026
+100173;Test Pınar Kimya;Tarabya Mah Haydar Aliyev Cad No 40 Sarıyer İstanbul;23.11.2026
+100174;Test Ege Metal;Adnan Kahveci Bulvarı No 147 Bahçelievler İstanbul;14.11.2026
+100175;Test Ege Lojistik;Kürkçüler Cad. No: 62 Ümraniye / İstanbul;15.11.2026
+100176;Test Kardelen Ticaret;Köybaşı Cad No 120 Sarıyer İstanbul;19.05.2026
+100177;Test Lale Endüstri;Hakimiyeti Milliye Caddesi No:67 Zemin Kat Üsküdar İstanbul;31.10.2026
+100178;Test Mavi Ambalaj;Büyükdere Cad No 255 Sarıyer İstanbul;15.02.2026
+100179;Test Vadi Kimya;Alibeyköy Mah Atatürk Cad No:32/5 Eyüpsultan İstanbul;
+100180;Test Zirve Kimya;Batı Mah. Ankara Cad. A Blok No:103 Pendik/İstanbul;
+100181;Test Defne Endüstri;Merkez Mah Atışalanı Cad Esenler İstanbul;30.10.2026
+100182;Test Çınar Ambalaj;Valikonağı Cad. No: 128 Şişli / İstanbul;29.09.2026
+100183;Test Yıldız Kimya;Eyup Merkez Mah Silahtaraga Cad No 58 Eyupsultan Istanbul;27.09.2026
+100184;Test Kaya Hırdavat;Atatürk Mah Fatih Sultan Mehmet Cad No 52 Büyükçekmece İstanbul;
+100185;Test Demir Elektrik;Caferaga Mah Bahariye Cad No 29 Kadikoy Istanbul;
+100186;Test Rüzgar Hırdavat;Beyazıt Mah Yeniçeriler Cad No 21 Fatih İstanbul;30.06.2026
+100187;Test Toros Otomotiv;Yukari Mah Uskudar Cad No 50 Kartal Istanbul;19.12.2025
+100188;Test Pınar Metal;Tersane Kavşağı Caddesi No:27 Zemin Kat Pendik İstanbul;
+100189;Test Pınar Elektrik;Balat Mah. Vodina Cad. A Blok No:38 Fatih/İstanbul;03.12.2026
+100190;Test Mavi Mühendislik;ESENTEPE MAH Büyükdere Cad NO:187 ŞİŞLİ İSTANBUL;
+100191;Test Pınar Lojistik;Kireçburnu Cad No 11 Sarıyer İstanbul;03.07.2026
+100192;Test Güneş Ambalaj;Halkalı Cad No 42 Küçükçekmece İstanbul;
+100193;Test Defne Gıda;Nispetiye Cad. No: 91 Beşiktaş / İstanbul;05.10.2026
+100194;Test Güneş Elektrik;Esentepe Mah. Büyükdere Cad. No:175 Kat:6 Daire:26 Şişli/İstanbul;
+100195;Test Yıldız Lojistik;Mecidiyeköy Mah. Şehit Ahmet Sok. No:6 Kat:6 Daire:22 Şişli/İstanbul;26.11.2026
+100196;Test Köprü Makina;Cevizli Mah Tugay Yolu Cad No 34 Maltepe İstanbul;21.10.2026
+100197;Test Vadi Savunma Yan San.;Sarıgazi Mah Demokrasi Cad No:27/8 Sancaktepe İstanbul;30.11.2026
+100198;Test Nilüfer Ticaret;Gayrettepe Mah Barbaros Bulvari No 111 Besiktas Istanbul;
+100199;Test Toros Yapı Market;ŞERIFALI MAH Türker Cad NO:24 ÜMRANİYE İSTANBUL;13.10.2026
+100200;Test Mavi Elektrik;Göztepe Mah. Fahrettin Kerim Gökay Cad. No:272 Kat:4 Daire:13 Kadıköy/İstanbul;06.11.2026

@@ -79,6 +79,7 @@ button.secondary{background:#e2e8f0;color:#0f172a}
 code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:11px;word-break:break-word}
 @media(max-width:768px){#sidebar{padding-top:calc(58px + env(safe-area-inset-top))}#mobileToggle{top:calc(10px + env(safe-area-inset-top))}.leaflet-top{top:env(safe-area-inset-top)}input,select,textarea{font-size:16px}}
 #map{position:relative;z-index:0}
+.good{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
 </style>
 </head>
 <body>
@@ -129,6 +130,8 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:11px;word-br
     <input id="ghRepo" type="text" placeholder="sahip/depo">
     <label for="ghToken">GitHub anahtarı (yalnızca bu cihazda saklanır)</label>
     <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off">
+    <button id="keyTestBtn" type="button">Anahtarı kaydet ve dene</button>
+    <div class="box" id="keyResult"></div>
     <div class="small" style="margin-top:6px">Veri yükleme, ban ve adres düzeltmeleri bu anahtarla depodaki data/ klasörüne kalıcı olarak kaydedilir. Her cihazda bir kez girilmesi yeterlidir.</div>
     <label for="dbUrlInput">Firebase adresi (isteğe bağlı)</label>
     <input id="dbUrlInput" type="text" placeholder="https://proje-default-rtdb.europe-west1.firebasedatabase.app">
@@ -632,17 +635,36 @@ function statusFor(quality, p) {
 }
 
 const BOTH = "BOTH";
+// Excel dosyasındaki bir satırı sütunlara ayırır; tırnak içindeki ; ayraç sayılmaz
+function splitRow(line) {
+  const sep = line.includes(";") ? ";" : "\t", out = [];
+  let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += c; i++; } else q = false; } else cur += c; }
+    else if (c === '"' && !cur.trim()) { q = true; cur = ""; }
+    else if (c === sep) { out.push(cur); cur = ""; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map(s => s.replace(/[\u00a0\u200b-\u200d\u2060\ufeff]/g, " ").trim());
+}
+// Firma kodu yalnızca rakamdır. Excel'in eklediği boşluk, kesme işareti ve ",0" temizlenir; baştaki sıfırlar korunur. Geçersizse null.
+function cleanCode(s) {
+  const c = String(s || "").replace(/\s+/g, "").replace(/^['’]/, "").replace(/^(\d+)[.,]0+$/, (m, a) => (/[.,]000$/.test(m) ? m : a));
+  return /^\d+$/.test(c) ? c : null;
+}
 // Satırdaki kullanıcı adı (ilayda.mazi1 / zeycan.fazla1) hangi sütunda olursa olsun bulunur.
 // target tek kullanıcıysa kullanıcı sütunu gerekmez; BOTH ise her satırda zorunludur.
 function parseInput(text, target) {
   const by = Object.fromEntries(OWNERS.map(o => [o, []])), skipped = [];
-  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
-  let firstLine = true;
+  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/), seen = new Map();
+  let firstLine = true, badCodes = 0;
   lines.forEach((line, idx) => {
     if (!line.trim()) return;
-    const parts = line.split(/[;\t]/).map(s => s.trim());
+    const parts = splitRow(line);
     const isFirst = firstLine; firstLine = false;
-    if (isFirst && parts.some(x => ["kod", "code", "kullanici", "kullanici adi"].includes(normText(x)))) return;
+    if (isFirst && !parts.some(cleanCode) && parts.some(x => /(^| )(kod|kodu|code|kullanici)( |$)/.test(normText(x)))) return;
     const ui = parts.findIndex(x => OWNERS.includes(userKey(x)));
     let owner = target;
     if (ui >= 0) {
@@ -651,17 +673,27 @@ function parseInput(text, target) {
       if (target !== BOTH && owner !== target) { skipped.push(`Satır ${idx + 1}: ${owner} kullanıcısına ait, yüklenmedi (hedef: ${target})`); return; }
     } else if (target === BOTH) { skipped.push(`Satır ${idx + 1}: kullanıcı adı bulunamadı (${OWNERS.join(" veya ")} yazmalı)`); return; }
     if (parts.length < 3 || !parts[2]) { skipped.push(`Satır ${idx + 1}: en az Kod;Firma;Adres gerekli`); return; }
+    const code = cleanCode(parts[0]);
+    if (!code) {
+      badCodes++;
+      const sci = /^\d+([.,]\d+)?e\+?\d+$/i.test(parts[0]);
+      skipped.push(`Satır ${idx + 1}: "${parts[1]}" yüklenmedi, çünkü firma kodu ${parts[0] ? `"${parts[0]}" yalnızca rakam değil` : "boş"}${sci ? ". Excel uzun sayıyı kısaltmış: kod sütununu Metin biçimine çevirip kodu yeniden yazın" : ""}`);
+      return;
+    }
+    const dup = seen.get(owner + code);
+    if (dup) skipped.push(`Satır ${idx + 1}: ${code} kodu satır ${dup} ile aynı (${first(owner)}). İki satır aynı firma değilse kodu düzeltin`);
+    else seen.set(owner + code, idx + 1);
     const b = computeBucket(parts[3] || "");
     const num = s => { const n = Number(String(s || "").replace(",", ".")); return s && isFinite(n) ? n : null; };
     const lat = num(parts[4]), lng = num(parts[5]);
-    const rec = { code: parts[0], name: parts[1], address: parts[2], lastVisit: parts[3] || "", ...b };
+    const rec = { code, name: parts[1], address: parts[2], lastVisit: parts[3] || "", ...b };
     if (lat !== null && lng !== null) {
       if (IN_IST(lat, lng)) { rec.lat = lat; rec.lng = lng; rec.quality = "manual"; rec.matchedAddress = "Manuel koordinat"; rec.fromFile = true; }
       else skipped.push(`Satır ${idx + 1}: manuel koordinat İstanbul dışında`);
     }
     by[owner].push(rec);
   });
-  return { by, skipped };
+  return { by, skipped, badCodes };
 }
 
 function reasonFor(g) {
@@ -1301,8 +1333,7 @@ function renderIssues() {
   const strict = $("strictMode").checked;
   const errs = [], warns = [];
   const live = g => g.companies.filter(c => !c.banned);
-  const own = o => `<span class="own">${esc(userOf(o).letter)}</span>`;
-  const names = g => own(g.owner) + live(g).map(c => `${esc(c.code)} - ${esc(c.name)}`).join(", ");
+  const names = g => `${esc(first(g.owner))} · ` + live(g).map(c => `${esc(c.code)} - ${esc(c.name)}`).join(", ");
   const link = g => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.address + " İstanbul")}" target="_blank" rel="noopener noreferrer">Google Maps'te ara</a>`;
   const line = (g, extra = "") => `<div><b>${names(g)}</b><br>${esc(g.address)}<br><i>${esc(g.reason)}${extra}</i> · ${link(g)} · <a href="#" class="fixbtn" data-key="${esc(g.id)}">Haritada işaretle</a></div>`;
   for (const g of groups) {
@@ -1311,7 +1342,7 @@ function renderIssues() {
     else if (g.status === "approx") (strict ? errs : warns).push(line(g, strict ? " — katı modda haritaya alınmadı" : ""));
     else if (g.status === "legacy") warns.push(`<div><b>${names(g)}</b><br><i>Eski kayıt: doğrulama bilgisi yok, veriyi yeniden yükleyin</i></div>`);
   }
-  for (const r of records) if (r.dateError && !r.banned && !hidden.has(r.owner)) warns.push(`<div><b>${own(r.owner)}${esc(r.code)} - ${esc(r.name)}</b><br><i>Tarih okunamadı ("${esc(r.lastVisit)}"), "Hiç" sayıldı</i></div>`);
+  for (const r of records) if (r.dateError && !r.banned && !hidden.has(r.owner)) warns.push(`<div><b>${esc(first(r.owner))} · ${esc(r.code)} - ${esc(r.name)}</b><br><i>Tarih okunamadı ("${esc(r.lastVisit)}"), "Hiç" sayıldı</i></div>`);
   warns.unshift(...skippedLines.map(s => `<div><i>${esc(s)}</i></div>`));
   const cap = a => a.slice(0, 150).join("") + (a.length > 150 ? `<div>… ve ${a.length - 150} kayıt daha</div>` : "");
   const eb = $("errBox"), wb = $("warnBox");
@@ -1367,6 +1398,27 @@ async function prepare(ds) {
 }
 
 // Kaydedilemeyen yükleme bu cihazda taslak olarak durur; sayfa yenilenince kaybolmaz, anahtar girilince gönderilir
+// Anahtarı gerçekten bir deneme kaydı yaparak sınar ve sonucu sade dille söyler
+async function testKey() {
+  const box = $("keyResult"), show = (ok, t) => { box.style.display = "block"; box.className = "box " + (ok ? "good" : "err"); box.textContent = t; };
+  const tok = $("ghToken").value.replace(/\s+/g, ""), repo = $("ghRepo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+  $("ghToken").value = tok; $("ghRepo").value = repo;
+  lsSet(LS.token, tok); lsSet(LS.repo, repo); renderKeyWarn();
+  if (!tok) return show(false, "Anahtar kutusu boş. github_pat_ ile başlayan yazıyı kutuya yapıştırın.");
+  if (lsGet(LS.token) !== tok) return show(false, "Bu tarayıcı anahtarı saklayamıyor. Gizli sekmedeyseniz normal sekmede açın.");
+  box.style.display = "block"; box.className = "box warn"; box.textContent = "Deneniyor...";
+  try {
+    await ghMutate("baglanti-testi.json", () => ({ zaman: new Date().toISOString() }), "Bağlantı denemesi");
+    show(true, "✔ Anahtar çalışıyor. Yüklediğiniz listeler artık tüm cihazlarda görünecek.");
+    if (currentUser) openUser(currentUser);
+  } catch (e) {
+    const m = String(e.message);
+    show(false, /401/.test(m) ? "Anahtar geçersiz: eksik kopyalanmış, silinmiş veya süresi dolmuş. Yeni anahtar oluşturup tamamını yapıştırın."
+      : /403/.test(m) ? "Anahtar doğru ama yazma izni yok. GitHub'da anahtarın Contents izni \"Read and write\" olmalı."
+      : /404/.test(m) ? `Anahtar "${repo}" deposuna erişemiyor. Depo adı zeycanfazla/mke-harita olmalı ve anahtarı oluştururken bu depo seçilmiş olmalı.`
+      : "Kayıt yapılamadı: " + m);
+  }
+}
 const draftKey = o => "ist_draft_" + o;
 const dropDraft = o => { try { localStorage.removeItem(draftKey(o)); } catch {} };
 const keepDraft = ds => lsSet(draftKey(ds.owner), JSON.stringify({ v: 2, uploadedAt: ds.uploadedAt, firms: firmsJson(ds) }));
@@ -1485,7 +1537,7 @@ async function adminProcess() {
     const nGone = merge ? 0 : old[o].recs.filter(x => !codes.has(x.code)).length;
     info[o] = `${first(o)}: ${p.by[o].length} firma (${nNew} yeni, ${nChg} ziyaret tarihi değişen${nGone ? `, ${nGone} listeden çıkan` : ""})`;
   }
-  if (!confirm(`${owners.map(o => info[o]).join("\n")}${p.skipped.length ? `\n${p.skipped.length} satırda uyarı var, ayrıntısı menüde.` : ""}\n\n${merge ? "Mevcut listeye eklenecek." : "Yukarıdaki kullanıcıların mevcut listesi tamamen bu veriyle değişecek."} Devam edilsin mi?`)) { say("Yükleme iptal edildi."); return; }
+  if (!confirm(`${owners.map(o => info[o]).join("\n")}${p.badCodes ? `\n\n⚠ DİKKAT: ${p.badCodes} firma yüklenmeyecek, çünkü kodu yalnızca rakamlardan oluşmuyor.` : ""}${p.skipped.length ? `\n${p.skipped.length} satırda uyarı var, ilk uyarı: ${p.skipped[0]}. Tamamı menünün altında.` : ""}\n\n${merge ? "Mevcut listeye eklenecek." : "Yukarıdaki kullanıcıların mevcut listesi tamamen bu veriyle değişecek."} Devam edilsin mi?`)) { say("Yükleme iptal edildi."); return; }
 
   const id = ++runId, now = new Date().toISOString(), next = {};
   for (const o of owners) {
@@ -1648,6 +1700,7 @@ $("retryBtn").addEventListener("click", guarded(retryFailed));
 document.addEventListener("visibilitychange", checkSync);
 setInterval(checkSync, 60000);
 $("targetUser").addEventListener("change", renderFormatHelp);
+$("keyTestBtn").addEventListener("click", testKey);
 $("markFilter").addEventListener("change", () => renderMarkers());
 $("banOpenBtn").addEventListener("click", () => { renderBanModal(); $("banModal").classList.add("open"); });
 $("banClose").addEventListener("click", () => $("banModal").classList.remove("open"));
@@ -1682,6 +1735,7 @@ function renderFormatHelp() {
   $("formatHelp").innerHTML = both
     ? `Her satırda firmanın sahibi yazmalı: <code>Kullanıcı;Kod;Firma Adı;Adres;Son Ziyaret</code>. Kullanıcı sütununa <code>${OWNERS.join("</code> veya <code>")}</code> yazın.`
     : `Satır biçimi: <code>Kod;Firma Adı;Adres;Son Ziyaret</code>. İsterseniz sonuna <code>;enlem;boylam</code> ekleyebilirsiniz.`;
+  $("formatHelp").innerHTML += " Firma kodu <b>yalnızca rakamlardan</b> oluşmalı.";
   $("rawInput").placeholder = both
     ? `ilayda.mazi1;101;Örnek Firma A;Büyükdere Cad No 185 Şişli İstanbul;${ago(7)}\nzeycan.fazla1;102;Örnek Firma B;Bağdat Cad No 342 Kadıköy İstanbul;${ago(75)}`
     : `101;Örnek Firma A;Büyükdere Cad No 185 Şişli İstanbul;${ago(7)}\n102;Örnek Firma B;Bağdat Cad No 342 Kadıköy İstanbul;`;
@@ -1696,9 +1750,6 @@ async function testServices() {
 }
 $("ghRepo").value = detectRepo();
 $("ghToken").value = lsGet(LS.token);
-const keyChanged = (k, e) => { lsSet(k, e.target.value.trim()); renderKeyWarn(); if (canSave() && currentUser) openUser(currentUser); };
-$("ghRepo").addEventListener("change", e => keyChanged(LS.repo, e));
-$("ghToken").addEventListener("change", e => keyChanged(LS.token, e));
 renderFormatHelp();
 renderBucketChips();
 initMap();
