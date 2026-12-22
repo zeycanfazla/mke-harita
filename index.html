@@ -1102,27 +1102,34 @@ async function dbFetch(path, opts = {}) {
 const dbGet = path => dbFetch(path);
 const dbSet = (path, v) => dbFetch(path, { method: "PUT", body: JSON.stringify(v) });
 const dbPatch = (path, v) => dbFetch(path, { method: "PATCH", body: JSON.stringify(v) });
+// Firebase adresi: anahtar varsa GitHub'dan anlık okunur (yayınlanan sayfa ~1 dk geriden gelir), yoksa siteden;
+// ikisi de olmazsa bu cihazda saklanan son adres kullanılır.
+const DB_LS = "ist_db_url";
 async function loadConfig() {
-  try {
-    const r = await fetch(`./data/config.json?t=${Date.now()}`);
-    if (r.ok) { const j = await r.json(); CFG.dbUrl = String(j.dbUrl || "").trim().replace(/\/+$/, ""); }
-  } catch {}
+  let j = null;
+  if (canSave()) { try { j = (await ghRead("config.json")).json; } catch {} }
+  if (!j) { try { const r = await fetch(`./data/config.json?t=${Date.now()}`); if (r.ok) j = await r.json(); } catch {} }
+  CFG.dbUrl = String(j ? j.dbUrl || "" : lsGet(DB_LS)).trim().replace(/\/+$/, "");
+  lsSet(DB_LS, CFG.dbUrl);
 }
 async function saveDbConfig() {
   const u = $("dbUrlInput").value.trim().replace(/\/+$/, "");
   if (u && !/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)) {
     say("Adres https://....firebaseio.com veya https://....firebasedatabase.app biçiminde olmalı."); return;
   }
-  const prev = CFG.dbUrl;
+  const prev = CFG.dbUrl, btn = $("dbSaveBtn");
+  btn.disabled = true; btn.textContent = "Kaydediliyor...";
   try {
     CFG.dbUrl = u;
     if (u) await dbGet("marks/ping");   // bağlantı/kural testi
     await ghMutate("config.json", () => ({ dbUrl: u }), "Paylaşılan kayıt ayarı");
-    say(u ? "✔ Firebase etkin. İşaretler sayfa yenilenince cihazlar arasında paylaşılır." : "Firebase kapatıldı.");
+    lsSet(DB_LS, u);
+    if (currentUser) await openUser(currentUser);   // bu cihazdaki işaretleri hemen paylaş
+    say(u ? "✔ Firebase etkin, adres kaydedildi. Bir kez kaydetmeniz yeterli; diğer cihazlar yaklaşık 1 dakika sonra görür." : "Firebase kapatıldı.", true);
   } catch (e) {
     CFG.dbUrl = prev;
-    say("⚠ Kaydedilemedi: " + e.message + (/^db 40[13]/.test(e.message) ? " (Firebase kurallarında okuma/yazma izni kapalı)" : ""));
-  }
+    say("⚠ Kaydedilemedi: " + e.message + (/^db 40[13]/.test(e.message) ? " (Firebase kurallarında okuma/yazma izni kapalı)" : ""), true);
+  } finally { btn.disabled = false; btn.textContent = "Adresi Kaydet"; }
 }
 
 // ---- Kişisel işaretler: 3 renk + not. O kullanıcının yeni aylık verisi yüklenince sıfırlanır.
@@ -1133,11 +1140,11 @@ const readLs = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") |
 const writeLocalMarks = ds => lsSet("ist_marks_" + marksKey(ds), JSON.stringify({ ver: ds.marksVer, items: ds.marks }));
 async function loadMarks(ds) {
   const cur = ds.uploadedAt || "";
-  let src = readLs("ist_marks_" + marksKey(ds)), remoteOk = false;
+  let src = readLs("ist_marks_" + marksKey(ds)), remoteOk = false, first = false;   // first: Firebase boş, bu cihazdaki işaretler gönderilecek
   if (dbOn()) {
-    try { const r = await dbGet(markPath(ds)); remoteOk = true; if (r && typeof r === "object") src = { ver: r.ver || "", items: r.items || {} }; } catch {}
+    try { const r = await dbGet(markPath(ds)); remoteOk = true; if (r && typeof r === "object") src = { ver: r.ver || "", items: r.items || {} }; else if (src.items && Object.keys(src.items).length) first = true; } catch {}
   }
-  let ver = src.ver, items = src.items || {}, push = false;
+  let ver = src.ver, items = src.items || {}, push = first;
   if (ver === undefined) { ver = cur; push = true; }                    // henüz kayıt yok
   else if (ver === "" && cur) { ver = cur; push = true; }               // eski kayıt: sürümü benimse, işaretleri silme
   else if (cur && cur > ver) { items = {}; ver = cur; push = true; }    // yeni aylık veri: işaretler sıfırlanır
