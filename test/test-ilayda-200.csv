@@ -35,7 +35,7 @@
 100034;Test Lale Kimya;Gayrettepe Mah Barbaros Bulvari No 111 Besiktas Istanbul;29.11.2026
 100035;Test Selvi Endüstri;Divanyolu Caddesi No:112 Zemin Kat Fatih İstanbul;09.12.2025
 100036;Test Ege Tekstil;Aydınlı Mah Tuzla Cad No:33/20 Tuzla İstanbul;
-100037;Test Ufuk Elektrik;Köybaşı Cad No 120 Sarıyer İstanbul;
+100037;Aynı Adres Örneği 1;Köybaşı Cad No 120 Sarıyer İstanbul;
 100038;Test Güneş Mühendislik;Kılıçali Paşa Mah Meclisi Mebusan Cad No 56 Beyoğlu İstanbul;
 100039;Test Bakır Hırdavat;Abdi İpekçi Cad No 57 Şişli İstanbul;
 100040;Test Doruk Tekstil;Bebek Mah Cevdet Paşa Cad No:62/17 Beşiktaş İstanbul;10.12.2025
@@ -90,7 +90,7 @@
 100089;Test Kaya Ambalaj;Nispetiye Cad. No: 91 Beşiktaş / İstanbul;24.12.2025
 100090;Test Ufuk Makina;Göktürk Merkez Mah. İstanbul Cad. A Blok No:60 Eyüpsultan/İstanbul;21.06.2026
 100091;Test Toros Metal;Cennet Mah. Yavuz Sultan Selim Cad. A Blok No:41 Küçükçekmece/İstanbul;27.09.2026
-100092;Test Çınar Tekstil;Köybaşı Cad No 120 Sarıyer İstanbul;17.11.2026
+100092;Aynı Adres Örneği 2;Köybaşı Cad. No:120 Kat:2 Daire:5 Sarıyer/İstanbul;17.11.2026
 100093;Test Toros Plastik;Eski Edirne Asfaltı Cad. No: 425 Gaziosmanpaşa / İstanbul;24.09.2026
 100094;Test Rüzgar Mühendislik;Yesilkoy Mah Istasyon Cad No 46 Bakirkoy Istanbul;06.12.2026
 100095;Test Selvi Makina;Merkez Mah Kağıthane Cad No 84 Kağıthane İstanbul;
@@ -174,7 +174,7 @@
 100173;Test Pınar Kimya;Tarabya Mah Haydar Aliyev Cad No 40 Sarıyer İstanbul;23.11.2026
 100174;Test Ege Metal;Adnan Kahveci Bulvarı No 147 Bahçelievler İstanbul;14.11.2026
 100175;Test Ege Lojistik;Kürkçüler Cad. No: 62 Ümraniye / İstanbul;15.11.2026
-100176;Test Kardelen Ticaret;Köybaşı Cad No 120 Sarıyer İstanbul;19.05.2026
+100176;Aynı Adres Örneği 3;KÖYBAŞI CADDESİ NO:120/8 SARIYER İSTANBUL;19.05.2026
 100177;Test Lale Endüstri;Hakimiyeti Milliye Caddesi No:67 Zemin Kat Üsküdar İstanbul;31.10.2026
 100178;Test Mavi Ambalaj;Büyükdere Cad No 255 Sarıyer İstanbul;15.02.2026
 100179;Test Vadi Kimya;Alibeyköy Mah Atatürk Cad No:32/5 Eyüpsultan İstanbul;

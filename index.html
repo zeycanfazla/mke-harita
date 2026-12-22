@@ -172,7 +172,7 @@ const USERS = [
   { username: "zeycan.fazla1", label: "Zeycan Fazla", letter: "Z" },
   { username: "ilayda.mazi1", label: "İlayda Mazı", letter: "İ" }
 ];
-const CACHE_KEY = "ist_geo_cache_v4";
+const CACHE_KEY = "ist_geo_cache_v5";
 const BUCKETS = {
   NEVER:   { label: "Hiç",       color: "#7c3aed", prio: 5 },
   OVER_90: { label: "90+ Gün",   color: "#dc2626", prio: 4 },
@@ -309,8 +309,10 @@ function parseAddress(raw) {
   if (!district) return fail("İlçe bulunamadı (adreste ilçe adı olmalı)");
 
   const ex = expandOsb(street, sO.map(fixTr));
+  // Kat, daire, blok ve yazım farkı aynı adresi bölmesin: ilçe + cadde + kapı no + mahalle aynıysa tek adres (tek pin)
+  const nb = mi >= 0 ? nt.slice(0, mi).join(" ") : "";
   return {
-    ok: true, key, clean: kept.join(" "),
+    ok: true, key: door ? [district, fold(STREET_TYPES[nt[ti]]), ex.n.join(""), fold(door), nb].join("|") : key, clean: kept.join(" "),
     door, doorNum: door ? (String(door).match(/\d+/) || [""])[0] : "",
     street: ex.n, streetOrigArr: ex.o, typeCanon: STREET_TYPES[nt[ti]],
     district, neighN: mi >= 0 ? nt.slice(0, mi) : [], neighO: mi >= 0 ? kept.slice(0, mi).map(fixTr) : []
@@ -882,7 +884,7 @@ function initMap() {
   });
   LetterPin = L.CircleMarker.extend({
     _project() {
-      this._point = this._map.latLngToLayerPoint(this._latlng).add([this.options.dx || 0, 0]);
+      this._point = this._map.latLngToLayerPoint(this._latlng).add([this.options.dx || 0, this.options.dy || 0]);
       this._updateBounds();
     },
     _updatePath() { this._renderer._updateLetterPin(this); }
@@ -941,16 +943,13 @@ function toggleOwner(o) {
 }
 function renderBucketChips() {
   const keys = Object.keys(BUCKETS).reverse();
-  const not030 = keys.filter(k => k !== "0_30"), is = a => a.length === selBuckets.size && a.every(k => selBuckets.has(k));
   const chip = (v, on, html) => `<button type="button" class="chip${on ? " on" : ""}" data-b="${v}" aria-pressed="${on}">${html}</button>`;
   $("bucketChips").innerHTML = chip("ALL", !selBuckets.size, "Tümü") +
-    keys.map(k => chip(k, selBuckets.has(k), `<i class="dot" style="background:${BUCKETS[k].color}"></i>${BUCKETS[k].label}`)).join("") +
-    chip("NOT_0_30", is(not030), "0-30 gün hariç hepsi");
+    keys.map(k => chip(k, selBuckets.has(k), `<i class="dot" style="background:${BUCKETS[k].color}"></i>${BUCKETS[k].label}`)).join("");
 }
 function pickBucket(v) {
   const keys = Object.keys(BUCKETS);
   if (v === "ALL") selBuckets.clear();
-  else if (v === "NOT_0_30") selBuckets = new Set(keys.filter(k => k !== "0_30"));
   else { if (selBuckets.has(v)) selBuckets.delete(v); else selBuckets.add(v); if (selBuckets.size === keys.length) selBuckets.clear(); }
   renderBucketChips();
   renderMarkers();
@@ -1038,11 +1037,12 @@ const coordJson = g => (g && g.coords
   ? { lat: +g.coords.lat.toFixed(6), lng: +g.coords.lng.toFixed(6), matchedAddress: g.matchedAddress, quality: g.quality, reason: "" }
   : { lat: null, lng: null, matchedAddress: "", quality: null, reason: g ? g.reason : "" });
 const fixJson = f => ({ lat: f.lat, lng: f.lng, quality: "manual", matchedAddress: fixLabel(f), reason: "" });
+const BAD_AGAIN = "Adres bulunamadı (elle verilen konum geri alındı)";
 const fixLabel = f => "Elle işaretlendi" + (f.by ? ` (${f.by})` : "");
 const newer = (a, b) => !b || String(a.at || "") > String(b.at || "");
 function putFixes(d, fx) {
   for (const [k, f] of Object.entries(fx)) if (newer(f, d.fixes[k])) d.fixes[k] = f;
-  for (const f of d.firms) { const x = d.fixes[parseAddress(f.address).key]; if (x) Object.assign(f, fixJson(x)); }
+  for (const f of d.firms) { const x = d.fixes[parseAddress(f.address).key]; if (!x) continue; if (!x.undo) Object.assign(f, fixJson(x)); else if (f.quality === "manual") Object.assign(f, x.prev ? { ...x.prev, reason: "" } : { lat: null, lng: null, quality: null, matchedAddress: "", reason: BAD_AGAIN }); }
 }
 const firmsJson = ds => { const by = new Map(ds.groups.map(g => [g.key, g])); return ds.records.map(r => ({ code: r.code, name: r.name, address: r.address, lastVisit: r.lastVisit, ...coordJson(by.get(r.gkey)) })); };
 // Yeni yükleme: liste tamamen yazılır; bu sırada başkasının eklediği ban ve düzeltmeler korunur
@@ -1061,7 +1061,7 @@ async function saveCoords(ds) {
   const d = await saveDoc(ds.owner, d => {
     for (const f of d.firms) {
       const k = parseAddress(f.address).key, g = by.get(k);
-      if (!g || d.fixes[k] || (f.quality === "manual" && g.quality !== "manual") || (!g.coords && typeof f.lat === "number")) continue;
+      if (!g || (d.fixes[k] && !d.fixes[k].undo) || (f.quality === "manual" && g.quality !== "manual") || (!g.coords && typeof f.lat === "number")) continue;
       Object.assign(f, coordJson(g));
     }
   }, `Konum güncelleme: ${ds.owner}`);
@@ -1176,7 +1176,7 @@ function setNote(uid, v) {
 const fixLocalKey = o => "ist_fixes_" + o;
 const fixDbPath = (o, k) => `fixes/${encodeURIComponent(fbKey(o))}${k ? "/" + encodeURIComponent(k) : ""}`;
 async function loadPending(ds) {
-  const add = src => { for (const [k, f] of Object.entries(src || {})) if (f && IN_IST(f.lat, f.lng) && newer(f, ds.docFixes[k]) && newer(f, ds.pending[k])) ds.pending[k] = f; };
+  const add = src => { for (const [k, f] of Object.entries(src || {})) if (f && (f.undo || IN_IST(f.lat, f.lng)) && newer(f, ds.docFixes[k]) && newer(f, ds.pending[k])) ds.pending[k] = f; };
   add(readLs(fixLocalKey(ds.owner)));
   if (dbOn()) { try { add(await dbGet(fixDbPath(ds.owner))); } catch {} }
   for (const [k, f] of Object.entries(ds.pending)) if (newer(f, ds.fixes[k])) ds.fixes[k] = f;
@@ -1192,6 +1192,7 @@ function dropPending(ds, saved) {
 function applyFixes(ds) {
   for (const g of ds.groups) {
     const f = ds.fixes[g.key];
+    if (f && f.undo) { if (g.quality === "manual") resetGroup(g, f.prev); continue; }
     if (!f || !IN_IST(f.lat, f.lng)) continue;
     g.coords = { lat: f.lat, lng: f.lng }; g.quality = "manual"; g.matchedAddress = fixLabel(f);
     g.status = "ok"; g.reason = "";
@@ -1202,23 +1203,47 @@ async function pushPending(ds) {
   if (!Object.keys(fx).length) return;
   absorb(ds, await saveDoc(ds.owner, d => putFixes(d, fx), `Adres düzeltme: ${ds.owner} (${currentUser})`));
 }
-// Aynı adres iki kullanıcıda da varsa ikisinde birden düzelir
-async function saveFix(key, lat, lng) {
-  const f = { lat, lng, by: currentUser, at: new Date().toISOString() };
-  const dss = OWNERS.map(o => DS[o]).filter(d => d && d.groups.some(g => g.key === key));
-  for (const ds of dss) { ds.fixes[key] = f; ds.pending[key] = f; writePending(ds); applyFixes(ds); }
+// Elle verilen konumdan önceki otomatik sonuç; adres hiç bulunamamışsa null
+const prevOf = g => { const f = DS[g.owner].fixes[g.key]; return (f && f.prev) || null; };
+function resetGroup(g, prev) {
+  if (prev) { g.coords = { lat: prev.lat, lng: prev.lng }; g.quality = prev.quality; g.matchedAddress = prev.matchedAddress || ""; g.status = statusFor(prev.quality, g.parsed); g.reason = g.status === "approx" ? reasonFor(g) : ""; }
+  else { g.coords = null; g.quality = null; g.matchedAddress = ""; g.status = "fail"; g.reason = g.parsed.ok ? BAD_AGAIN : g.parsed.reason; }
+}
+// Aynı adresin bütün kayıtları: iki kullanıcıda da olsa, birinde mahalle yazılmamış olsa da
+function sameAddress(g) {
+  const base = k => k.split("|").slice(0, 4).join("|"), nb = k => k.split("|")[4] || "";
+  return groups.filter(x => x.key === g.key || (g.key.includes("|") && x.key.includes("|") && base(x.key) === base(g.key) && (!nb(x.key) || !nb(g.key)) &&
+    (!x.coords || !g.coords || meters(x.coords, g.coords) < 300)));
+}
+async function commitFixes(list, make) {
+  const at = new Date().toISOString(), dss = new Set();
+  for (const g of list) {
+    const ds = DS[g.owner], f = { ...make(g), by: currentUser, at };
+    ds.fixes[g.key] = f; ds.pending[g.key] = f; dss.add(ds);
+  }
+  for (const ds of dss) { writePending(ds); applyFixes(ds); }
   renderAll(false);
+  const n = list.reduce((s, g) => s + g.companies.filter(c => !c.banned).length, 0), who = n > 1 ? `Bu adresteki ${n} firma için` : "Değişiklik";
   if (canSave()) {
-    toast("Konum kaydediliyor...");
-    try {
-      for (const ds of dss) await pushPending(ds);
-      return "✔ Konum kalıcı olarak kaydedildi. Diğer cihazlarda yaklaşık 1 dakika içinde görünür.";
-    } catch (e) { return "⚠ Konum bu cihazda saklandı ama GitHub'a yazılamadı: " + e.message; }
+    toast("Kaydediliyor...");
+    try { for (const ds of dss) await pushPending(ds); renderAll(false); return `✔ ${who} kaydedildi. Diğer cihazlarda yaklaşık 1 dakika içinde görünür.`; }
+    catch (e) { return "⚠ Bu cihazda saklandı ama GitHub'a yazılamadı: " + e.message; }
   }
   if (dbOn()) {
-    try { for (const ds of dss) await dbSet(fixDbPath(ds.owner, key), f); return "✔ Konum kaydedildi, tüm cihazlarda görünür."; } catch {}
+    try { for (const g of list) await dbSet(fixDbPath(g.owner, g.key), DS[g.owner].fixes[g.key]); return `✔ ${who} kaydedildi, tüm cihazlarda görünür.`; } catch {}
   }
-  return "⚠ Konum yalnızca bu cihazda saklandı. Herkes için kalıcı olması için Kayıt ayarları bölümüne GitHub anahtarını girin; bekleyen düzeltmeler kendiliğinden gönderilir.";
+  return "⚠ Yalnızca bu cihazda saklandı. Herkes için kalıcı olması için Kayıt ayarları bölümüne GitHub anahtarını girin; bekleyen düzeltmeler kendiliğinden gönderilir.";
+}
+const saveFix = (g, lat, lng) => commitFixes(sameAddress(g), x => {
+  const old = DS[x.owner].fixes[x.key];
+  const prev = x.quality === "manual" ? (old && old.prev) || null : x.coords ? { lat: x.coords.lat, lng: x.coords.lng, quality: x.quality, matchedAddress: x.matchedAddress } : null;
+  return { lat, lng, prev };
+});
+async function undoFix(id) {
+  const g = groups.find(x => x.id === id);
+  if (!g || g.quality !== "manual") return;
+  map.closePopup();
+  say(await commitFixes(sameAddress(g).filter(x => x.quality === "manual"), x => ({ undo: true, prev: prevOf(x) })), true);
 }
 
 /* ================== BAN ================== */
@@ -1288,14 +1313,14 @@ function popupHtml(g, m, at) {
       ${mk ? `<input class="pnote" data-act="note" data-key="${esc(c.uid)}" value="${esc(mk.note || "")}" placeholder="Not (isteğe bağlı)" maxlength="120">` : ""}
     </div>`;
   }).join("");
-  return `<div style="min-width:240px;max-height:300px;overflow-y:auto">
-    <div style="font-weight:700;margin-bottom:6px"><span class="own">${esc(userOf(g.owner).letter)}</span>${esc(userOf(g.owner).label)} · ${m.length} firma</div>${rows}
+  return `<div style="min-width:240px">
+    <div style="font-weight:700;margin-bottom:6px"><span class="own">${esc(userOf(g.owner).letter)}</span>${esc(userOf(g.owner).label)} · ${m.length > 1 ? `bu adreste ${m.length} firma` : "1 firma"}</div><div style="max-height:min(220px,34vh);overflow-y:auto">${rows}</div>
     <div style="font-size:11px;color:#64748b;margin-top:6px">${bad ? `<b style="color:#991b1b">Adres bulunamadı, bu pin firmanın gerçek yeri değil.</b><br>${esc(g.reason)}<br>${at && at.district ? `Pin ${esc(at.district)} ilçesinin ortasına kondu.` : "İlçe bilinmediği için pin denize kondu."}` : `${note}<br>Bulunan: ${esc(g.matchedAddress || g.address)} (${g.coords.lat.toFixed(5)}, ${g.coords.lng.toFixed(5)})`}</div>
-    <a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#7c3aed;margin-right:6px">Konumu düzelt</a><a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
+    <a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#7c3aed;margin-right:6px">${m.length > 1 ? `Konumu düzelt (${m.length} firma birlikte)` : "Konumu düzelt"}</a>${g.quality === "manual" ? `<a class="dir undobtn" data-key="${esc(g.id)}" href="#" style="background:#000;margin-right:6px">${prevOf(g) ? "Eski konumuna döndür" : "Tekrar hatalıya al"}</a>` : ""}<a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
 }
 function openPopup(marker, g, m, at) {
   if (fixId) return;   // düzeltme sırasında pine dokunmak da konum seçer
-  const pop = L.popup({ maxWidth: 330, offset: [marker.options.dx || 0, 0] }).setLatLng(marker.getLatLng());
+  const pop = L.popup({ maxWidth: 330, offset: [marker.options.dx || 0, marker.options.dy || 0] }).setLatLng(marker.getLatLng());
   pop._render = () => pop.setContent(popupHtml(g, m.filter(c => !c.banned), at));
   pop._render();
   curPopup = pop;
@@ -1334,16 +1359,18 @@ function renderMarkers(fit = true) {
     if (!m.length) continue;
     show.push([g, m]);
     const k = pos(g);
-    if (!at.has(k)) at.set(k, new Set());
-    at.get(k).add(g.owner);
+    if (!at.has(k)) at.set(k, []);
+    at.get(k).push(g);
   }
   for (const [g, m] of show) {
     const approx = g.status === "approx", bad = !g.coords, mc = m.find(markOf), marked = !!mc, b = domBucket(m);
     const r = (m.length > 1 ? 13 : 11) + (marked ? 2 : 0);
-    // iki kullanıcının pini tam aynı noktadaysa yan yana göster
-    const dx = at.get(pos(g)).size > 1 ? (OWNERS.indexOf(g.owner) ? r : -r) : 0;
+    // Farklı adresler tam aynı noktaya düştüyse (ör. yalnızca cadde bulunduysa) üst üste binmesin, yan yana açılsın
+    const same = at.get(pos(g)), n = same.length, i = same.indexOf(g);
+    const ring = n < 2 ? 0 : 12 / Math.sin(Math.PI / n), ang = Math.PI + 2 * Math.PI * i / n;
+    const dx = Math.round(ring * Math.cos(ang)), dy = Math.round(ring * Math.sin(ang));
     const marker = new LetterPin([xy(g).lat, xy(g).lng], {
-      radius: r, dx, letter: userOf(g.owner).letter, letterColor: "#fff", fillColor: bad ? "#000" : b.color, fillOpacity: bad ? 1 : 0.94,
+      radius: r, dx, dy, letter: userOf(g.owner).letter, letterColor: "#fff", fillColor: bad ? "#000" : b.color, fillOpacity: bad ? 1 : 0.94,
       color: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : approx ? "#0f172a" : "#fff", weight: marked ? 4 : 2, opacity: 1, dashArray: approx ? "3 3" : null
     });
     marker.on("click", () => openPopup(marker, g, m, failed.get(g)));
@@ -1447,7 +1474,7 @@ const dropDraft = o => { try { localStorage.removeItem(draftKey(o)); } catch {} 
 const keepDraft = ds => lsSet(draftKey(ds.owner), JSON.stringify({ v: 2, uploadedAt: ds.uploadedAt, firms: firmsJson(ds) }));
 // Uygulamaya geri dönüldüğünde (ve açıkken dakikada bir) başka cihazdan kaydedilen değişiklikleri al
 let lastSync = 0, syncSig = "", busy = 0;
-const sigOf = d => [d.uploadedAt, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length].join(",");
+const sigOf = d => [d.uploadedAt, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length, Object.values(d.fixes).map(f => f.at || "").sort().pop()].join(",");
 async function checkSync() {
   const idle = () => currentUser && !busy && !fixId && !document.hidden && !(map && curPopup && map.hasLayer(curPopup));
   if (!idle() || Date.now() - lastSync < 30000) return;
@@ -1634,7 +1661,7 @@ async function onFixClick(e) {
   // tıklama olayı bittikten sonra kapat ki aynı tıklama pini açmasın
   setTimeout(cancelFix, 0);
   await sleep(10);
-  say(await saveFix(g.key, lat, lng), true);
+  say(await saveFix(g, lat, lng), true);
 }
 function startFix(id) {
   const g = groups.find(x => x.id === id);
@@ -1699,6 +1726,7 @@ async function diagAddress(raw) {
 
 /* ================== OLAYLAR ================== */
 document.addEventListener("click", e => { const b = e.target.closest(".fixbtn"); if (b) { e.preventDefault(); startFix(b.dataset.key); } });
+document.addEventListener("click", e => { const b = e.target.closest(".undobtn"); if (b) { e.preventDefault(); undoFix(b.dataset.key); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && fixId) cancelFix(); });
 $("toastCancel").addEventListener("click", cancelFix);
 $("diagBtn").addEventListener("click", async () => {
