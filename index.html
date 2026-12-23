@@ -213,7 +213,11 @@ input[type=checkbox]{accent-color:#a95dcb}
 .area{display:flex;align-items:center;gap:4px;border:1px solid #dadce0;border-radius:20px;padding:0 4px 0 12px;margin:10px 0 0;color:#5f6368}.area:focus-within{border-color:#a95dcb;box-shadow:0 0 0 1px #a95dcb}.area svg{width:18px;height:18px;flex:none}.area input{border:0;outline:0;background:none;padding:9px 4px;min-width:0}
 #sugList button{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:9px 12px;background:#fff;color:#202124;font-size:13px;font-weight:400;border-radius:8px;text-align:left}#sugList button:hover{background:#f8f0fb}#sugList small{color:#80868b}
 .sug .dice{flex:none!important;width:40px;padding:0;height:36px;background:#f0dff7;color:#7b3a9b;display:flex;align-items:center;justify-content:center}.sug .dice svg{width:22px;height:22px}.sug button:disabled{opacity:.6}.sug>button{padding:9px 8px;font-size:13px}.sug{gap:6px}.sug .step b{min-width:50px}
-.plans{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px}.plans button{flex:none;width:132px;margin:0;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #dadce0;color:#202124;text-align:left}.plans button:hover{background:#fbf6fd}.plans button.on{background:#f0dff7;border-color:#a95dcb}.plans b{display:block;font-size:13px;font-weight:500}.plans small{display:block;color:#5f6368;font-size:11px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plans{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px}.plan{position:relative;flex:none;width:146px;border-radius:12px;background:#fff;border:1px solid #dadce0}.plan.on{background:#f0dff7;border-color:#a95dcb}.plan button{margin:0;background:none;color:#202124}.plan>[data-plan]{width:100%;height:100%;padding:8px 10px;text-align:left;border-radius:12px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.plan:not(.on):hover{background:#fbf6fd}.plans b{display:block;font-size:13px;font-weight:500;padding-right:22px}.plans small{display:block;color:#5f6368;font-size:11px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plan .px{position:absolute;top:0;right:0;width:32px;height:30px;padding:0;font-size:13px;color:#5f6368;border-radius:0 12px 0 12px}.plan .px:hover{background:#e9d3f3}
+.grip{flex:none;width:26px;height:38px;margin:0 -4px 0 -6px;padding:0;background:none!important;color:#9aa0a6;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grip svg{width:20px;height:20px;pointer-events:none}
+.srow[data-id]{background:#fff;-webkit-user-select:none;user-select:none}.dragging .srow[data-id]{transition:transform .15s}.dragging .srow.drag{transition:none;position:relative;z-index:2;box-shadow:0 3px 10px rgba(60,64,67,.35);border-radius:10px;background:#faf3fd}.dragging,.dragging *{cursor:grabbing!important}
+#sheet .tgt svg{width:19px;height:19px}#sheet .tgt.on{color:#a95dcb;background:#f0dff7}
+.area.base{background:#f8f0fb;border-color:#d9b3ea;color:#8a3fae;padding:3px 4px 3px 12px;gap:8px}.area.base span{flex:1;min-width:0}.area.base small{display:block;font-size:11px;color:#5f6368}.area.base b{display:block;font-size:13px;font-weight:500;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sea{position:absolute;left:-70px;top:8px;width:185px;background:rgba(255,255,255,.94);border-left:3px solid #000;border-radius:6px;padding:5px 9px;font:400 11px/1.35 Roboto,system-ui,sans-serif;color:#3c4043;box-shadow:0 1px 3px rgba(0,0,0,.25)}.sea b{color:#000}
 </style>
 </head>
@@ -1660,11 +1664,60 @@ function toggleStop(id) {
   }
   saveRoute();
 }
-function moveStop(id, d) {
-  const i = route.ids.indexOf(id), j = i + d;
-  if (i < 0 || j < 0 || j >= route.ids.length) return;
-  [route.ids[i], route.ids[j]] = [route.ids[j], route.ids[i]];
+// id numaralı durağı j. sıraya taşır, aradakiler kayar
+function moveStopTo(id, j) {
+  const i = route.ids.indexOf(id);
+  j = Math.min(route.ids.length - 1, Math.max(0, j));
+  if (i < 0 || i === j) return false;
+  route.ids.splice(i, 1); route.ids.splice(j, 0, id);
+  const p = getPlans().find(x => sameSet(x.ids, route.ids));   // öneri kartı da yeni sırayı hatırlasın
+  if (p) { p.ids = route.ids.slice(); savePlans(); }
   saveRoute();
+  return true;
+}
+// ---- Durakları tutup sürükleyerek sıralama (telefonda tutamaçtan, bilgisayarda satırın tamamından)
+let drag = null, dragEnd = 0;
+function dragStart(e) {
+  const row = e.target.closest("#sheetBody .srow[data-id]"), grip = e.target.closest(".grip");
+  if (!row || drag || e.button || !e.isPrimary || (!grip && (e.pointerType !== "mouse" || e.target.closest(".ico")))) return;
+  const box = $("sheetBody"), rows = [...box.querySelectorAll(".srow[data-id]")], base = box.scrollTop;
+  drag = { row, box, rows, id: row.dataset.id, pid: e.pointerId, y0: e.clientY, y: e.clientY, s0: base, from: rows.indexOf(row), on: false,
+    at: rows.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + base, h: b.height }; }) };
+  drag.to = drag.from;
+  if (grip) { e.preventDefault(); dragOn(); }
+}
+function dragOn() {
+  drag.on = true; drag.row.classList.add("drag"); drag.box.classList.add("dragging");
+  try { drag.row.setPointerCapture(drag.pid); } catch {}
+  const tick = () => {   // kenara yaklaşınca liste kendiliğinden kayar
+    if (!drag) return;
+    const b = drag.box.getBoundingClientRect(), v = drag.y < b.top + 36 ? -7 : drag.y > b.bottom - 36 ? 7 : 0, o = drag.box.scrollTop, last = drag.at[drag.at.length - 1];
+    if (v && (v < 0 ? o + b.top > drag.at[0].top - 20 : o + b.bottom < last.top + last.h + 20)) { drag.box.scrollTop = o + v; if (drag.box.scrollTop !== o) dragPaint(); }
+    drag.raf = requestAnimationFrame(tick);
+  };
+  drag.raf = requestAnimationFrame(tick);
+}
+function dragPaint() {
+  const d = drag, me0 = d.at[d.from], last = d.at[d.at.length - 1];
+  const dy = Math.min(last.top + last.h - me0.top - me0.h, Math.max(d.at[0].top - me0.top, d.y - d.y0 + d.box.scrollTop - d.s0));
+  d.to = d.at.filter((r, i) => i !== d.from && (i < d.from ? me0.top + dy >= r.top + r.h / 2 : me0.top + me0.h + dy > r.top + r.h / 2)).length;
+  d.row.style.transform = `translateY(${dy}px)`;
+  d.rows.forEach((r, i) => { if (i !== d.from) r.style.transform = i > d.from && i <= d.to ? `translateY(${-me0.h}px)` : i < d.from && i >= d.to ? `translateY(${me0.h}px)` : ""; });
+}
+function dragMove(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag.y = e.clientY;
+  if (!drag.on) { if (Math.abs(drag.y - drag.y0) < 6) return; dragOn(); }
+  dragPaint();
+}
+function dragStop(e, cancel) {
+  if (!drag || (e && e.pointerId !== drag.pid)) return;
+  const d = drag;
+  cancelAnimationFrame(d.raf); drag = null;
+  if (!d.on) return;
+  dragEnd = Date.now();   // bırakınca oluşan tıklama firmayı açmasın
+  d.box.classList.remove("dragging");
+  if (cancel || !moveStopTo(d.id, d.to)) renderSheet();
 }
 // Servis saniyede en fazla bir istek kabul ediyor
 async function routeFetch(path) {
@@ -1753,13 +1806,15 @@ function focusGroup(id) {
   const m = layer.getLayers().find(l => l.options.gid === id);
   if (m) m.fire("click"); else toast("Bu firma şu an açık olan filtre yüzünden haritada gizli.");
 }
+const TARGET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
+const gripHtml = i => `<button type="button" class="grip" title="Tutup sürükleyin" aria-label="${i + 1}. durak: sırasını değiştirmek için sürükleyin veya yukarı/aşağı ok tuşlarına basın"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>`;
 function stopRow(g, i) {
-  const cs = liveOf(g), c = cs[0], d = isDone(g), n = route.ids.length;
-  return `<div class="srow${d ? " done" : ""}"><span class="sno">${d ? "✓" : i + 1}</span><button type="button" class="smain" data-go="${esc(g.id)}"><b>${esc(c ? c.name : g.address)}${cs.length > 1 ? ` +${cs.length - 1} firma` : ""}</b><small>${esc(c ? ageText(c) : "")} · ${esc(g.address)}</small></button>
-    <button type="button" class="ico" data-up="${esc(g.id)}" aria-label="Yukarı al"${i ? "" : " disabled"}>↑</button><button type="button" class="ico" data-down="${esc(g.id)}" aria-label="Aşağı al"${i < n - 1 ? "" : " disabled"}>↓</button><button type="button" class="ico" data-stop="${esc(g.id)}" aria-label="Rotadan çıkar">✕</button></div>`;
+  const cs = liveOf(g), c = cs[0], d = isDone(g);
+  return `<div class="srow${d ? " done" : ""}" data-id="${esc(g.id)}">${gripHtml(i)}<span class="sno">${d ? "✓" : i + 1}</span><button type="button" class="smain" data-go="${esc(g.id)}"><b>${esc(c ? c.name : g.address)}${cs.length > 1 ? ` +${cs.length - 1} firma` : ""}</b><small>${esc(c ? ageText(c) : "")} · ${esc(g.address)}</small></button>
+    <button type="button" class="ico tgt${sugBase === g.id ? " on" : ""}" data-base="${esc(g.id)}" title="Bu firmaya göre öner" aria-label="Bu firmaya göre öner">${TARGET}</button><button type="button" class="ico" data-stop="${esc(g.id)}" aria-label="Rotadan çıkar">✕</button></div>`;
 }
 function renderSheet() {
-  if (!sheetTab) return;
+  if (!sheetTab || (drag && drag.on)) return;   // sürüklerken liste yenilenmesin; bırakınca yenilenir
   const a = document.activeElement, pos = a && a.id === "sugArea" ? a.selectionStart : -1;
   drawSheet();
   const pl = document.querySelector("#sheet .plans"), on = pl && pl.querySelector(".on");
@@ -1781,11 +1836,11 @@ function drawSheet() {
   if (sheetTab === "plan") { box.innerHTML = planHtml(); return; }
   const sug = suggestHtml();
   const gs = route.ids.map((id, i) => [byId(id), i, id]);
-  if (!gs.length) { box.innerHTML = sug + `<p class="hint">Uzun süredir gidilmemiş firmalarınızdan rota önerir. Bölge yazmazsanız size yakın olanları seçer.</p><p class="hint">Kendiniz seçmek için haritada bir firmaya dokunup <b>Rotaya ekle</b> deyin veya <b>Yakınımda</b> listesinden seçin.</p>`; return; }
+  if (!gs.length) { box.innerHTML = sug + `<p class="hint">Uzun süredir gidilmemiş firmalarınızdan rota önerir. Bölge yazmazsanız size yakın olanları seçer.</p><p class="hint">Kendiniz seçmek için haritada bir firmaya dokunup <b>Rotaya ekle</b> deyin veya <b>Yakınımda</b> listesinden seçin.</p><p class="hint">Bir firmanın çevresinde rota için kutuya firma adını yazıp seçin.</p>`; return; }
   const left = gs.filter(([g]) => isIn(g) && !isDone(g)).length, mins = routeInfo && routeInfo.sec ? Math.round(routeInfo.sec / 60) : 0;
   box.innerHTML = sug + `<p class="hint"><b>${left} durak kaldı</b>${routeInfo ? ` · ${km(routeInfo.m)}${mins ? ` · yaklaşık ${mins >= 60 ? Math.floor(mins / 60) + " sa " : ""}${mins % 60} dk (trafik hariç)` : " (kuş uçuşu, yol çizilemedi)"}` : ""}${me ? "" : "<br>Bulunduğunuz yerden başlaması için Konumum düğmesini açın."}</p>
     <div class="sact"><button type="button" data-sort="1">En kısa sıraya diz</button><button type="button" class="ghost" data-fit="1">Tümünü göster</button><button type="button" class="ghost" data-clear="1">Temizle</button></div>` +
-    gs.map(([g, i, id]) => (isIn(g) ? stopRow(g, i) : `<div class="srow"><span class="sno">!</span><span class="smain"><small>Bu durak artık listede yok</small></span><button type="button" class="ico" data-stop="${esc(id)}" aria-label="Rotadan çıkar">✕</button></div>`)).join("") +
+    gs.map(([g, i, id]) => (isIn(g) ? stopRow(g, i) : `<div class="srow" data-id="${esc(id)}">${gripHtml(i)}<span class="sno">!</span><span class="smain"><small>Bu durak artık listede yok</small></span><button type="button" class="ico" data-stop="${esc(id)}" aria-label="Rotadan çıkar">✕</button></div>`)).join("") +
     `<p class="hint credit">Yol: OSRM / FOSSGIS, &copy; OpenStreetMap · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">haritayı düzelt</a></p>`;
 }
 
@@ -1901,7 +1956,7 @@ function renderReport() {
 function openReport() { closeSheet(); drawer(false); renderReport(); $("sumModal").classList.add("open"); }
 
 /* ================== BUGÜN NEREYE GİDEYİM? ================== */
-let sugN = Math.min(ROUTE_MAX, Math.max(1, +lsGet("ist_sugn") || 6)), sugArea = "", wantSuggest = false, sugBusy = false, noGeo = false;
+let sugN = Math.min(ROUTE_MAX, Math.max(1, +lsGet("ist_sugn") || 6)), sugArea = "", wantSuggest = false, sugBusy = false, noGeo = false, sugBase = "";   // sugBase: öneriye esas alınan firma
 // Bugünün son 5 önerisi; elle kurulan rota üstüne yazılacaksa o da "Kendi rotam" olarak saklanır
 let plans = [], plansUser = "";
 const PLAN_MAX = 5, plansLs = () => "ist_plans_" + currentUser, sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
@@ -1912,9 +1967,30 @@ function getPlans() {
 }
 function keepPlan(p) {
   getPlans().push({ ...p, day: trDate(new Date()) });
-  const sug = plans.filter(x => !x.own).slice(-PLAN_MAX), own = plans.filter(x => x.own).slice(-1);
-  plans = [...own, ...sug];
-  lsSet(plansLs(), JSON.stringify({ list: plans }));
+  // Kapatılan (off) öneriler görünmez ama aynısı tekrar önerilmesin diye bir süre akılda tutulur
+  const sug = plans.filter(x => !x.own && !x.off).slice(-PLAN_MAX), off = plans.filter(x => !x.own && x.off).slice(-10), own = plans.filter(x => x.own && !x.off).slice(-1);
+  plans = [...own, ...off, ...sug];
+  savePlans();
+}
+const savePlans = () => lsSet(plansLs(), JSON.stringify({ list: plans }));
+function closePlan(i) {
+  const p = getPlans()[i];
+  if (!p) return;
+  const old = sameSet(p.ids, route.ids) ? { ids: route.ids.slice(), day: route.day } : null, name = p.own ? "Kendi rotam" : `Öneri ${p.no}`;
+  p.off = true; savePlans();
+  if (old) { route.ids = []; saveRoute(); } else renderSheet();
+  toastUndo(`${name} kapatıldı.`, () => {
+    p.off = false; if (!plans.includes(p)) plans.push(p);
+    savePlans();
+    if (old && !route.ids.length) { route.ids = old.ids; route.day = old.day; saveRoute(); } else renderSheet();
+  });
+}
+const nameOf = g => (g ? (liveOf(g)[0] || g.companies[0]).name : "");
+// Seçilen firmayı esas alıp çevresindekilerden rota önerir
+function suggestFrom(id) {
+  if (!isIn(byId(id))) return;
+  sugBase = id; sugArea = "";
+  buildSuggestion(false);
 }
 function stashOwn() {
   const ids = route.ids.filter(id => isIn(byId(id)));
@@ -1922,7 +1998,9 @@ function stashOwn() {
 }
 function usePlan(i) {
   const p = getPlans()[i];
-  if (!p || sameSet(p.ids, route.ids)) return;
+  if (!p) return;
+  if (p.off) { p.off = false; savePlans(); }
+  if (sameSet(p.ids, route.ids)) return;
   stashOwn();
   route.ids = p.ids.slice(); route.day = trDate(new Date());
   saveRoute(); fitRoute();
@@ -1960,8 +2038,14 @@ function areaIndex() {
 function renderAreaList() {
   const box = $("sugList"), ws = areaWords(sugArea);
   if (!box) return;
-  const hit = ws.length ? areaIndex().filter(x => { const t = normText(x.label + " " + x.sub).split(" "); return ws.every(w => t.some(y => y.startsWith(w))); }).slice(0, 7) : [];
-  box.innerHTML = hit.map(x => `<button type="button" data-area="${esc((x.label + " " + x.sub).trim())}"><span>${esc(x.label)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</span><small>${x.kind} · ${x.n}</small></button>`).join("");
+  const hit = ws.length ? areaIndex().filter(x => { const t = normText(x.label + " " + x.sub).split(" "); return ws.every(w => t.some(y => y.startsWith(w))); }).slice(0, 6) : [];
+  const q = normText(sugArea), firms = q.length > 1 ? firmHits(q).slice(0, 5) : [];
+  box.innerHTML = hit.map(x => `<button type="button" data-area="${esc((x.label + " " + x.sub).trim())}"><span>${esc(x.label)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ""}</span><small>${x.kind} · ${x.n}</small></button>`).join("") +
+    firms.map(({ g, c }) => `<button type="button" data-base="${esc(g.id)}"><span>${esc(c.name)} <small>${esc(DIST[g.parsed.district] || "")}</small></span><small>Firma</small></button>`).join("");
+}
+function firmHits(q) {
+  const ws = q.split(" ");
+  return myGroups().map(g => ({ g, c: liveOf(g).find(c => { const t = normText(c.name).split(" "); return String(c.code) === q || (q.length > 2 && ws.every(w => t.some(y => y.startsWith(w)))); }) })).filter(x => x.c);
 }
 // Adreslerde geçmeyen semtler (ör. Levent) için yerin kendisini bulur ve çevresindeki firmaları alır
 async function areaAround(q) {
@@ -1975,7 +2059,7 @@ async function areaAround(q) {
 
 function suggestRoute(dice) {
   if (sugBusy) return;
-  if (!me && !noGeo && !sugArea.trim() && navigator.geolocation) { wantSuggest = true; locate(); return; }
+  if (!me && !noGeo && !sugBase && !sugArea.trim() && navigator.geolocation) { wantSuggest = true; locate(); return; }
   buildSuggestion(dice);
 }
 async function buildSuggestion(dice) {
@@ -1984,7 +2068,11 @@ async function buildSuggestion(dice) {
   sugBusy = true;
   try {
     openSheet("route");
-    const area = sugArea.trim(), ws = areaWords(area);
+    if (sugBase && !isIn(byId(sugBase))) sugBase = "";
+    const q = normText(sugArea), one = !sugBase && q ? firmHits(q) : [];
+    if (one.length === 1 && !districtOf(areaWords(q)) && !myGroups().some(g => inArea(g, areaWords(q), ""))) { sugBase = one[0].g.id; sugArea = ""; }
+    const base = sugBase ? byId(sugBase) : null, inc = !!base && !isDone(base), n = inc ? Math.max(2, sugN) : sugN;
+    const area = base ? "" : sugArea.trim(), ws = areaWords(area);
     // günü gelen plan > hiç gidilmeyen / 90+ > 61-90 > 31-60; son 30 günde gidilenler önerilmez
     const w = r => (isDue(r) ? 6 : r.days === null ? 2.6 : r.days > 90 ? 2.4 : r.days > 60 ? 1.3 : r.days > 30 ? 0.6 : 0);
     let pool = myGroups(), near = false;
@@ -2000,19 +2088,19 @@ async function buildSuggestion(dice) {
         if (!pool.length) { toast(bad ? "Bölge aranamadı, bağlantıyı kontrol edip tekrar deneyin." : c ? `"${area}" çevresinde firmanız yok.` : `"${area}" bulunamadı. İlçe, mahalle veya sokak adı deneyin.`); return; }
       }
     }
-    const all = pool.map(g => ({ g, w: Math.max(0, ...liveOf(g).map(w)) })).filter(x => x.w > 0);
+    const all = pool.map(g => ({ g, w: Math.max(0, ...liveOf(g).map(w)) })).filter(x => x.w > 0 && x.g !== base);
     if (!all.length) { toast(ws.length ? `"${area}" bölgesindeki firmaların hepsine son 30 günde gidilmiş.` : "Önerilecek firma yok: hepsine son 30 günde gidilmiş."); return; }
     const past = getPlans().filter(p => !p.own), mid = map.getCenter(), avg = k => all.reduce((s, x) => s + x.g.coords[k], 0) / all.length;
     const here = me && IN_IST(me.lat, me.lng) ? me : null, center = { lat: avg("lat"), lng: avg("lng") };
-    const from = ws.length ? (here && meters(here, center) < 4000 ? here : center) : here || { lat: mid.lat, lng: mid.lng };
+    const from = base ? base.coords : ws.length ? (here && meters(here, center) < 4000 ? here : center) : here || { lat: mid.lat, lng: mid.lng };
     const run = (noise, first) => {
       let cand = all.slice(), at = from;
-      const pick = [];
-      while (pick.length < sugN && cand.length) {
+      const pick = inc ? [base] : [];
+      while (pick.length < n && cand.length) {
         let b = null, bs = Infinity;
         for (const x of cand) {
           const used = noise ? past.filter(p => p.ids.includes(x.g.id)).length : 0;
-          const s = (meters(at, x.g.coords) / 1000 + 0.4 * meters(from, x.g.coords) / 1000 + 0.7) / x.w * (noise ? (0.4 + 1.2 * Math.random()) * (1 + (x.w === 6 ? 0 : 0.9 * used)) : 1);
+          const s = (meters(at, x.g.coords) / 1000 + (base ? 1 : 0.4) * meters(from, x.g.coords) / 1000 + 0.7) / x.w * (noise ? (0.4 + 1.2 * Math.random()) * (1 + (x.w === 6 ? 0 : 0.9 * used)) : 1);
           if (s < bs) { bs = s; b = x; }
         }
         pick.push(b.g); at = b.g.coords; cand = cand.filter(x => x !== b);
@@ -2024,21 +2112,22 @@ async function buildSuggestion(dice) {
     while (seen(pick.map(g => g.id)) && tries++ < 25) pick = run(true);
     if (seen(pick.map(g => g.id))) {
       const i = getPlans().findIndex(p => sameSet(p.ids, pick.map(g => g.id)));
-      usePlan(i); toast("Bu seçimle farklı bir öneri çıkmıyor. Durak sayısını azaltın veya bölgeyi değiştirin."); return;
+      usePlan(i); toast(`Bu seçimle farklı bir öneri çıkmıyor. ${base ? "Durak sayısını veya firmayı değiştirin." : "Durak sayısını azaltın veya bölgeyi değiştirin."}`); return;
     }
     if (pick.length > 2 || (here && pick.length > 1)) pick = await orderStops(pick);
     stashOwn();
-    keepPlan({ no: Math.max(0, ...past.map(p => p.no || 0)) + 1, ids: pick.map(g => g.id), area });
+    keepPlan({ no: Math.max(0, ...past.map(p => p.no || 0)) + 1, ids: pick.map(g => g.id), area, base: base ? base.id : "" });
     route.ids = pick.map(g => g.id); route.day = trDate(new Date());
     saveRoute(); fitRoute();
-    toast(pick.length < sugN ? `${ws.length ? `"${area}"${near ? " çevresinde" : " bölgesinde"}` : "Şu an"} önerilebilecek ${pick.length} firma bulundu.` : `Öneri ${plans[plans.length - 1].no} hazır${area ? `: ${area}${near ? " çevresi" : ""}` : here ? "" : ". Konumunuz bilinmediği için haritanın ortası baz alındı"}.`);
+    toast(pick.length < n ? `${ws.length ? `"${area}"${near ? " çevresinde" : " bölgesinde"}` : "Şu an"} önerilebilecek ${pick.length} firma bulundu.` : `Öneri ${plans[plans.length - 1].no} hazır${base ? `: ${nameOf(base)} çevresi` : area ? `: ${area}${near ? " çevresi" : ""}` : here ? "" : ". Konumunuz bilinmediği için haritanın ortası baz alındı"}.`);
   } finally { sugBusy = false; renderSheet(); }
 }
 function suggestHtml() {
   const ps = getPlans(), line = p => [...new Set(p.ids.map(byId).filter(Boolean).map(g => DIST[g.parsed.district]).filter(Boolean))].join(", ");
-  return `<div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sugArea" type="text" autocomplete="off" placeholder="İlçe, mahalle, sokak, plaza (isteğe bağlı)" aria-label="Bölge" value="${esc(sugArea)}"><button type="button" class="ico" data-areax="1" aria-label="Bölgeyi temizle"${sugArea ? "" : ' style="visibility:hidden"'}>✕</button></div><div id="sugList"></div>
+  const bg = byId(sugBase);
+  return (bg ? `<div class="area base">${TARGET}<span><small>Bu firmaya göre öneriliyor</small><b>${esc(nameOf(bg))}</b></span><button type="button" class="ico" data-basex="1" aria-label="Firma seçimini kaldır">✕</button></div>` : `<div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sugArea" type="text" autocomplete="off" placeholder="Bölge veya firma (isteğe bağlı)" aria-label="İlçe, mahalle, sokak, plaza veya firma adı" value="${esc(sugArea)}"><button type="button" class="ico" data-areax="1" aria-label="Bölgeyi temizle"${sugArea ? "" : ' style="visibility:hidden"'}>✕</button></div><div id="sugList"></div>`) + `
     <div class="sug"><button type="button" data-suggest="1"${sugBusy ? " disabled" : ""}>${sugBusy ? "Hazırlanıyor..." : "Bugün nereye gideyim?"}</button><button type="button" class="dice" data-dice="1" title="Başka bir rota öner" aria-label="Başka bir rota öner"${sugBusy ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.5"/><circle cx="15.3" cy="8.7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.7" cy="15.3" r="1.5"/><circle cx="15.3" cy="15.3" r="1.5"/></g></svg></button><div class="step"><button type="button" data-sn="-1" aria-label="Bir durak azalt"${sugN <= 1 ? " disabled" : ""}>−</button><b>${sugN} durak</b><button type="button" data-sn="1" aria-label="Bir durak artır"${sugN >= ROUTE_MAX ? " disabled" : ""}>+</button></div></div>
-    ${ps.length ? `<div class="plans" aria-label="Son öneriler">${ps.map((p, i) => { const on = sameSet(p.ids, route.ids); return `<button type="button" data-plan="${i}" class="${on ? "on" : ""}" aria-pressed="${on}"><b>${p.own ? "Kendi rotam" : "Öneri " + p.no}</b><small>${p.ids.length} durak${p.area ? " · " + esc(p.area) : ""}</small>${line(p) && line(p) !== p.area ? `<small>${esc(line(p))}</small>` : ""}<small>${esc(p.ids.map(byId).filter(Boolean).map(g => (g.companies.find(c => !c.banned) || g.companies[0]).name).join(", "))}</small></button>`; }).join("")}</div>` : ""}`;
+    ${ps.some(p => !p.off) ? `<div class="plans" aria-label="Son öneriler">${ps.map((p, i) => { if (p.off) return ""; const on = sameSet(p.ids, route.ids); return `<div class="plan${on ? " on" : ""}"><button type="button" data-plan="${i}" aria-pressed="${on}"><b>${p.own ? "Kendi rotam" : "Öneri " + p.no}</b><small>${p.ids.length} durak${p.area ? " · " + esc(p.area) : ""}</small>${p.base && byId(p.base) ? `<small>◎ ${esc(nameOf(byId(p.base)))}</small>` : ""}${line(p) && line(p) !== p.area ? `<small>${esc(line(p))}</small>` : ""}<small>${esc(p.ids.map(byId).filter(Boolean).map(g => (g.companies.find(c => !c.banned) || g.companies[0]).name).join(", "))}</small></button><button type="button" class="px" data-planx="${i}" aria-label="${p.own ? "Kendi rotam" : "Öneri " + p.no} kartını kapat">✕</button></div>`; }).join("")}</div>` : ""}`;
 }
 function clearRoute() {
   const old = { ids: route.ids.slice(), day: route.day };
@@ -2387,7 +2476,7 @@ function popupHtml(g, m, at) {
   return `<div style="min-width:240px">
     <div style="font-weight:700;margin-bottom:6px"><span class="own">${esc(userOf(g.owner).letter)}</span>${esc(userOf(g.owner).label)} · ${m.length > 1 ? `bu adreste ${m.length} firma` : "1 firma"}</div><div style="max-height:min(220px,34vh);overflow-y:auto">${rows}</div>
     <div style="font-size:11px;color:#64748b;margin-top:6px">${bad ? `<b style="color:#991b1b">Adres hatası nedeniyle denize konuldu, firmanın gerçek yeri burası değil.</b><br>${esc(g.reason)}` : `${note}<br>Bulunan: ${esc(g.matchedAddress || g.address)} (${g.coords.lat.toFixed(5)}, ${g.coords.lng.toFixed(5)})`}</div>
-    ${bad ? "" : `<a class="dir" data-act="route" data-key="${esc(g.id)}" href="#" style="background:${route.ids.includes(g.id) ? "#7b3a9b" : "#a95dcb"};margin-right:6px">${route.ids.includes(g.id) ? "✓ Rotada · çıkar" : "Rotaya ekle"}</a>`}<a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#f5ebf9;color:#8a3fae!important;margin-right:6px">${m.length > 1 ? `Konumu düzelt (${m.length} firma birlikte)` : "Konumu düzelt"}</a>${g.quality === "manual" ? `<a class="dir undobtn" data-key="${esc(g.id)}" href="#" style="background:#202124;margin-right:6px">${prevOf(g) ? "Eski konumuna döndür" : "Tekrar hatalıya al"}</a>` : ""}<a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
+    ${bad ? "" : `<a class="dir" data-act="route" data-key="${esc(g.id)}" href="#" style="background:${route.ids.includes(g.id) ? "#7b3a9b" : "#a95dcb"};margin-right:6px">${route.ids.includes(g.id) ? "✓ Rotada · çıkar" : "Rotaya ekle"}</a><a class="dir" data-act="base" data-key="${esc(g.id)}" href="#" style="background:#f5ebf9;color:#8a3fae!important;margin-right:6px">Buna göre rota öner</a>`}<a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#f5ebf9;color:#8a3fae!important;margin-right:6px">${m.length > 1 ? `Konumu düzelt (${m.length} firma birlikte)` : "Konumu düzelt"}</a>${g.quality === "manual" ? `<a class="dir undobtn" data-key="${esc(g.id)}" href="#" style="background:#202124;margin-right:6px">${prevOf(g) ? "Eski konumuna döndür" : "Tekrar hatalıya al"}</a>` : ""}<a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
 }
 function openPopup(marker, g, m, at) {
   if (fixId) return;   // düzeltme sırasında pine dokunmak da konum seçer
@@ -2574,7 +2663,7 @@ async function openUser(rawQuery, quiet) {
   const user = resolveUser(rawQuery);
   if (!user) { say("Lütfen listeden bir kullanıcı seçin."); return; }
   const id = ++runId;
-  currentUser = user;
+  currentUser = user; sugBase = "";
   lsSet(LS.last, user);
   $("userInput").value = user;
   $("userDropdown").classList.remove("open");
@@ -2865,6 +2954,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.act === "note") openFirm(b.dataset.key, "note");
   else if (b.dataset.act === "hist") openFirm(b.dataset.key, "hist");
   else if (b.dataset.act === "undo") toggleVisit(b.dataset.key);
+  else if (b.dataset.act === "base") { e.preventDefault(); map.closePopup(); suggestFrom(b.dataset.key); }
   else if (b.dataset.act === "route") { e.preventDefault(); toggleStop(b.dataset.key); }
 });
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.act === "note") setNote(t.dataset.key, t.value); });
@@ -2910,8 +3000,11 @@ function renderFormatHelp() {
 $("mapBtns").addEventListener("click", e => { const b = e.target.closest("[data-mb]"); if (!b || !currentUser) { if (b) { drawer(true); say("Önce adınızı seçin."); } return; } if (b.dataset.mb === "me") locate(); else if (b.dataset.mb === "route") { if (sheetTab === "route") closeSheet(); else openSheet("route"); } else if (b.dataset.mb === "plan") { if (sheetTab === "plan") closeSheet(); else openSheet("plan"); } else openReport(); });
 $("sheet").addEventListener("click", e => {
   const b = e.target.closest("button");
-  if (!b) return;
+  if (!b || Date.now() - dragEnd < 80) return;
   const d = b.dataset;
+  if (d.planx) { closePlan(+d.planx); return; }
+  if (d.base) { suggestFrom(d.base); return; }
+  if (d.basex) { sugBase = ""; renderSheet(); return; }
   if (d.suggest) { suggestRoute(false); return; }
   if (d.dice) { suggestRoute(true); return; }
   if (d.plan) { usePlan(+d.plan); return; }
@@ -2919,8 +3012,20 @@ $("sheet").addEventListener("click", e => {
   if (d.areax) { sugArea = ""; renderSheet(); $("sugArea").focus(); return; }
   if (d.sn) { sugN = Math.min(ROUTE_MAX, Math.max(1, sugN + +d.sn)); lsSet("ist_sugn", String(sugN)); renderSheet(); return; }
   if (d.tab) { sheetTab = d.tab; renderSheet(); } else if (d.close) closeSheet(); else if (d.go) focusGroup(d.go); else if (d.stop) toggleStop(d.stop);
-  else if (d.up) moveStop(d.up, -1); else if (d.down) moveStop(d.down, 1); else if (d.sort) sortRoute(); else if (d.fit) fitRoute(); else if (d.locate) locate();
+  else if (d.sort) sortRoute(); else if (d.fit) fitRoute(); else if (d.locate) locate();
   else if (d.clear) clearRoute();
+});
+$("sheet").addEventListener("pointerdown", dragStart);
+$("sheet").addEventListener("dragstart", e => e.preventDefault());
+document.addEventListener("pointermove", dragMove);
+document.addEventListener("pointerup", e => dragStop(e));
+document.addEventListener("pointercancel", e => dragStop(e, true));
+$("sheet").addEventListener("keydown", e => {
+  const g = e.target.closest(".grip"), k = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (!g || !k) return;
+  e.preventDefault();
+  const id = g.closest(".srow").dataset.id;
+  if (moveStopTo(id, route.ids.indexOf(id) + k)) { const r = [...document.querySelectorAll("#sheetBody .srow")].find(x => x.dataset.id === id); if (r) r.querySelector(".grip").focus(); }
 });
 $("reportBtn").addEventListener("click", openReport);
 $("xlsxBtn").addEventListener("click", downloadExcel);
