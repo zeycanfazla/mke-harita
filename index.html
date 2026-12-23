@@ -9,10 +9,12 @@
 <meta name="apple-mobile-web-app-title" content="MKE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <style>
 *{box-sizing:border-box}
@@ -80,10 +82,65 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:11px;word-br
 @media(max-width:768px){#sidebar{padding-top:calc(58px + env(safe-area-inset-top))}#mobileToggle{top:calc(10px + env(safe-area-inset-top))}.leaflet-top{top:env(safe-area-inset-top)}input,select,textarea{font-size:16px}}
 #map{position:relative;z-index:0}
 .good{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+/* ---- Tam ekran harita + üstte arama çubuğu ---- */
+body,input,select,textarea,button,.leaflet-container{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:block;background:#f5f4f1;color:#202124}
+#map{position:fixed;inset:0;width:auto;height:auto;background:#f5f4f1;z-index:0}
+#sidebar{position:fixed;top:0;left:0;bottom:0;height:auto;width:400px;max-width:100vw;padding:calc(76px + env(safe-area-inset-top)) 18px 24px;border:0;box-shadow:0 0 20px rgba(60,64,67,.3);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s;z-index:1000}
+#sidebar.open{transform:none;visibility:visible}
+#topbar{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;z-index:1100;display:flex;gap:12px;align-items:center;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#searchBox{display:flex;align-items:center;width:376px;flex:none;height:48px;background:#fff;border-radius:24px;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.12);padding:0 6px}
+#searchBox input{border:0;outline:0;background:none;font-size:16px;padding:0 6px;height:100%;color:#202124}
+#searchBox:focus-within{box-shadow:0 1px 3px rgba(60,64,67,.4),0 4px 12px 4px rgba(60,64,67,.2)}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;margin:0;padding:0;border-radius:50%;background:none;color:#5f6368}
+.ico:hover{background:#f1f3f4}
+.ico svg{width:22px;height:22px}
+#mobileToggle{display:inline-flex;position:static;width:38px;height:38px;margin:0;padding:0;box-shadow:none;background:none}
+#searchClear{visibility:hidden}#searchBox.has #searchClear{visibility:visible}
+#filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 4px;min-width:0}
+#filters::-webkit-scrollbar{display:none}
+#layerBtns,#bucketChips{display:flex;gap:8px;flex-wrap:nowrap}
+.chip,.lay{width:auto;margin:0;height:34px;padding:0 13px;font-size:13px;font-weight:500;white-space:nowrap;border:1px solid transparent;border-radius:17px;background:#fff;color:#3c4043;display:inline-flex;align-items:center;gap:7px;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.chip:hover,.lay:hover,.lay.off:hover{background:#f1f3f4}
+.chip.on,.chip.on:hover{background:#d2e3fc;color:#174ea6;border-color:#aecbfa}
+.chip .dot{width:10px;height:10px;box-shadow:none}
+.lay{padding-left:7px}
+.lay b{width:22px;height:22px;background:#1a73e8;color:#fff;font-size:12px}
+.lay.off{background:#f1f3f4;color:#80868b;box-shadow:0 1px 2px rgba(60,64,67,.2)}
+.lay.off b{background:#bdc1c6}
+#sidebar h2{font-size:18px;font-weight:500}
+#sidebar input,#sidebar select,#sidebar textarea{border-color:#dadce0}
+#sidebar input:focus,#sidebar select:focus,#sidebar textarea:focus{outline:2px solid #1a73e8;outline-offset:-1px;border-color:transparent}
+#sidebar button{background:#1a73e8;border-radius:18px;font-weight:500}
+#sidebar button:hover{background:#1765cc}
+#sidebar button.secondary{background:#fff;color:#1a73e8;border:1px solid #dadce0}
+#sidebar button.secondary:hover{background:#f6fafe}
+.leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 2px 6px 2px rgba(60,64,67,.18),0 1px 2px rgba(60,64,67,.3)}
+.leaflet-popup-content{margin:14px 16px;font-size:13px;color:#202124}
+.leaflet-container a.leaflet-popup-close-button{top:8px;right:8px;width:26px;height:26px;font-size:20px;line-height:26px;color:#5f6368}
+.dir{border-radius:17px;padding:8px 14px;font-weight:500;background:#1a73e8}
+.badge{border-radius:9px;padding:2px 8px;font-weight:500}
+.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers,.leaflet-bar,.leaflet-control-layers{border:0;border-radius:10px;box-shadow:0 1px 4px rgba(60,64,67,.4);overflow:hidden}
+.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:38px;height:38px;line-height:38px;font-size:20px;color:#5f6368}
+.leaflet-control-layers-expanded{padding:10px 14px;font-size:14px;line-height:2}
+.leaflet-control-layers label{margin:0;font-weight:400;font-size:14px}
+.leaflet-control-attribution{font-size:10px}
+#toast{border-radius:8px;background:#323232}
+@media(max-width:900px){#topbar{flex-direction:column;align-items:stretch;gap:4px;left:10px;right:10px}#searchBox{width:auto}#filters{margin:0 -10px;padding:6px 10px}
+#sidebar.open~#topbar #filters,body.drawer #filters{display:none}
+#sidebar{width:100vw}.leaflet-bottom{bottom:env(safe-area-inset-bottom)}}
 </style>
 </head>
 <body>
-<button id="mobileToggle" type="button">Menü</button>
+<div id="topbar">
+  <div id="searchBox">
+    <button id="mobileToggle" class="ico" type="button" aria-label="Menü" title="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <input id="searchInput" type="text" placeholder="Firma, kod veya adres ara" aria-label="Firma, kod veya adres ara" autocomplete="off">
+    <button id="searchClear" class="ico" type="button" aria-label="Aramayı temizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="filters"><div id="layerBtns"></div><div id="bucketChips"></div></div>
+</div>
 <aside id="sidebar">
   <h2>İstanbul Firma Haritası</h2>
   <div class="small" id="roleBadge">Başlamak için adınızı seçin.</div>
@@ -94,17 +151,11 @@ code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:11px;word-br
     <div id="userDropdown"></div>
   </div>
 
-  <label for="searchInput">Firma / Adres Ara</label>
-  <input id="searchInput" type="text" placeholder="Kod, firma adı veya sokak/ilçe...">
-
-  <label>Ziyaret süresi (birden fazla seçebilirsiniz)</label>
-  <div class="chips" id="bucketChips"></div>
-
   <label class="chk"><input type="checkbox" id="strictMode">Katı mod: yalnızca kapı numarası doğrulanan adresleri göster</label>
   <label for="markFilter">İşaret filtresi</label>
   <select id="markFilter"><option value="ALL">Tümü</option><option value="ANY">Yalnızca işaretlediklerim</option><option value="1">Sarı işaretliler</option><option value="2">Pembe işaretliler</option><option value="3">Turkuaz işaretliler</option></select>
 
-  <div class="small" style="margin-top:8px">Pindeki harf firmanın kime ait olduğunu gösterir: <b>İ</b> = İlayda, <b>Z</b> = Zeycan. Haritanın sağ üstündeki düğmelerle bir kullanıcının firmalarını kapatıp açabilirsiniz. Kesikli çerçeve = konum yaklaşık. <b>Siyah pin = adres bulunamadı</b>, yeri gerçek değildir. Renkli halka = sizin işaretiniz.</div>
+  <div class="small" style="margin-top:8px">Pindeki harf firmanın kime ait olduğunu gösterir: <b>İ</b> = İlayda, <b>Z</b> = Zeycan. Haritanın üstündeki isim düğmeleriyle bir kullanıcının firmalarını kapatıp açabilirsiniz. Ziyaret süresi düğmelerinden birden fazlasını seçebilirsiniz. Pindeki küçük sayı, o adresteki firma sayısıdır. Kesikli çerçeve = konum yaklaşık. <b>Siyah pin = adres bulunamadı</b>, yeri gerçek değildir. Renkli halka = sizin işaretiniz.</div>
 
   <div id="adminPanel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0">
     <div class="box warn" id="keyWarn"></div>
@@ -174,11 +225,11 @@ const USERS = [
 ];
 const CACHE_KEY = "ist_geo_cache_v5";
 const BUCKETS = {
-  NEVER:   { label: "Hiç",       color: "#7c3aed", prio: 5 },
-  OVER_90: { label: "90+ Gün",   color: "#dc2626", prio: 4 },
-  "61_90": { label: "61-90 Gün", color: "#d97706", prio: 3 },
-  "31_60": { label: "31-60 Gün", color: "#0284c7", prio: 2 },
-  "0_30":  { label: "0-30 Gün",  color: "#16a34a", prio: 1 }
+  NEVER:   { label: "Hiç",       color: "#8430ce", prio: 5 },
+  OVER_90: { label: "90+ Gün",   color: "#d93025", prio: 4 },
+  "61_90": { label: "61-90 Gün", color: "#e37400", prio: 3 },
+  "31_60": { label: "31-60 Gün", color: "#1a73e8", prio: 2 },
+  "0_30":  { label: "0-30 Gün",  color: "#1e8e3e", prio: 1 }
 };
 const DIST = {adalar:"Adalar",arnavutkoy:"Arnavutköy",atasehir:"Ataşehir",avcilar:"Avcılar",bagcilar:"Bağcılar",bahcelievler:"Bahçelievler",bakirkoy:"Bakırköy",basaksehir:"Başakşehir",bayrampasa:"Bayrampaşa",besiktas:"Beşiktaş",beykoz:"Beykoz",beylikduzu:"Beylikdüzü",beyoglu:"Beyoğlu",buyukcekmece:"Büyükçekmece",catalca:"Çatalca",cekmekoy:"Çekmeköy",esenler:"Esenler",esenyurt:"Esenyurt",eyupsultan:"Eyüpsultan",fatih:"Fatih",gaziosmanpasa:"Gaziosmanpaşa",gungoren:"Güngören",kadikoy:"Kadıköy",kagithane:"Kağıthane",kartal:"Kartal",kucukcekmece:"Küçükçekmece",maltepe:"Maltepe",pendik:"Pendik",sancaktepe:"Sancaktepe",sariyer:"Sarıyer",silivri:"Silivri",sile:"Şile",sisli:"Şişli",sultanbeyli:"Sultanbeyli",sultangazi:"Sultangazi",tuzla:"Tuzla",umraniye:"Ümraniye",uskudar:"Üsküdar",zeytinburnu:"Zeytinburnu"};
 const DIST_ALIAS = { eyup: "eyupsultan" };
@@ -600,7 +651,7 @@ function cacheSet(key, r) { geoCache[key] = r; clearTimeout(saveTimer); saveTime
 
 /* ================== VERİ MODELİ ================== */
 // DS: her kullanıcının ayrı veri kümesi. groups/records: haritada birlikte gösterilen birleşik liste.
-let map = null, layer = null, layCtl = null, tileFails = 0;
+let map = null, layer = null, tileFails = 0;
 let currentUser = null, DS = {}, records = [], groups = [], skippedLines = [], runId = 0, curPopup = null;
 let hidden = new Set();                       // haritada kapatılan kullanıcılar
 let selBuckets = new Set();                   // seçili ziyaret süreleri; boş = hepsi
@@ -863,22 +914,81 @@ function toB64(str) {
 }
 const ghHeaders = raw => ({ Authorization: "Bearer " + lsGet(LS.token), Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" });
 
+/* ================== ALTLIK HARİTA ================== */
+// OpenFreeMap (ücretsiz, anahtarsız) vektör haritası; renkleri sade, bilindik bir yol haritası görünümüne getirilir
+function paintStyle(sty) {
+  const C = { land: "#f5f4f1", water: "#a5dbf3", park: "#cfedc6", wood: "#d9efcf", minor: "#ffffff", minorE: "#dcdfe4", mid: "#ffffff", midE: "#cfd5de", main: "#fff0c2", mainE: "#edcf83", mway: "#ffd98a", mwayE: "#eab452" };
+  const drop = /^(building-3d|natural_earth|road_area_pattern|park_outline|landcover_wetland|boundary_disputed|highway-shield-us|road_shield_us)/;
+  sty.layers = sty.layers.filter(l => !drop.test(l.id)).map(l => {
+    const id = l.id, p = l.paint = { ...(l.paint || {}) };
+    if (l.type === "background") p["background-color"] = C.land;
+    else if (l.type === "fill") {
+      const c = id === "water" ? C.water : id === "park" || /grass|pitch|track|cemetery/.test(id) ? C.park : /wood/.test(id) ? C.wood : /hospital/.test(id) ? "#fbeaea" : /school/.test(id) ? "#f0efe6"
+        : /residential/.test(id) ? "#f0efec" : /sand/.test(id) ? "#f7f0d6" : /aeroway/.test(id) ? "#e6e8ee" : id === "building" ? "#e9e7e2" : null;
+      if (c) { p["fill-color"] = c; if (id === "building") p["fill-outline-color"] = "#dad7d0"; if (/wood|grass|park/.test(id)) p["fill-opacity"] = 0.85; }
+    } else if (l.type === "line") {
+      const e = /casing/.test(id);
+      let c = null;
+      if (/^waterway/.test(id)) c = C.water;
+      else if (/runway|taxiway/.test(id)) c = "#ffffff";
+      else if (/^(tunnel|road|bridge)_/.test(id) && !/rail/.test(id)) c = /motorway/.test(id) ? (e ? C.mwayE : C.mway) : /trunk|link/.test(id) ? (e ? C.mainE : C.main) : /secondary/.test(id) ? (e ? C.midE : C.mid) : e ? C.minorE : C.minor;
+      else if (/rail/.test(id)) c = "#cdd0d6";
+      else if (/^boundary/.test(id)) c = "#b9bcc4";
+      if (c) p["line-color"] = c;
+    } else if (l.type === "symbol" && l.layout && l.layout["text-field"] && !/shield/.test(id)) {
+      l.layout = { ...l.layout, "text-field": ["coalesce", ["get", "name:tr"], ["get", "name"]] };
+      p["text-color"] = /^water/.test(id) ? "#3c7fa6" : /transit/.test(id) ? "#5b86b8" : /^poi/.test(id) ? "#6b7280" : /^highway/.test(id) ? "#5f6368" : "#3c4043";
+      p["text-halo-color"] = /^water/.test(id) ? "rgba(255,255,255,.5)" : "#ffffff"; p["text-halo-width"] = 1.4;
+      if (id === "poi_transit") { l.minzoom = 16; p["icon-opacity"] = 0.6; }
+      else if (/^poi/.test(id)) { l.layout["text-font"] = ["Noto Sans Regular"]; l.layout["text-size"] = 11; p["icon-opacity"] = 0.75; }
+    }
+    return l;
+  });
+  return sty;
+}
+const loadJs = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+async function vectorBase() {
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "./vendor/maplibre-gl.css"; document.head.appendChild(css);
+  const [r] = await Promise.all([fetch("https://tiles.openfreemap.org/styles/liberty"), loadJs("./vendor/maplibre-gl.js").then(() => loadJs("./vendor/leaflet-maplibre-gl.js"))]);
+  if (!r.ok) throw new Error("harita " + r.status);
+  const v = L.maplibreGL({ style: paintStyle(await r.json()), attributionControl: false, interactive: false });
+  v.getAttribution = () => '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+  return v;
+
+}
+
 /* ================== HARİTA ================== */
 let LetterPin = null;
+const PIN_H = 1.75;                                   // pin ucundan başın ortasına yükseklik (yarıçap katı)
+const pinSize = () => { const z = map.getZoom(); return z <= 10 ? 8 : z <= 12 ? 9.5 : z <= 14 ? 11 : 12.5; };
 function initMap() {
   if (map) return true;
   if (typeof L === "undefined") { $("map").innerHTML = '<p style="padding:20px">Harita kütüphanesi yüklenemedi. İnternet bağlantısını / unpkg.com erişimini kontrol edin.</p>'; return false; }
-  // Üzerinde kullanıcı harfi (İ / Z) yazan pin. Canvas'a çizildiği için binlerce firmada da hızlıdır.
+  // Damla biçimli, üzerinde kullanıcı harfi (İ / Z) yazan pin. Canvas'a çizildiği için binlerce firmada da hızlıdır.
   L.Canvas.include({
     _updateLetterPin(l) {
-      this._updateCircle(l);
       if (!this._drawing || l._empty()) return;
-      const c = this._ctx, o = l.options;
+      const c = this._ctx, o = l.options, r = o.radius, x = l._point.x, y = l._point.y, cy = y - r * PIN_H;
       c.save();
-      c.globalAlpha = 1; c.fillStyle = o.letterColor;
-      c.font = `800 ${o.radius + 3}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
-      c.textAlign = "center"; c.textBaseline = "alphabetic";
-      c.fillText(o.letter, l._point.x, l._point.y + (o.radius + 3) * 0.36);
+      c.fillStyle = "rgba(32,33,36,.22)";
+      c.beginPath(); c.ellipse(x, y, r * 0.45, r * 0.2, 0, 0, 7); c.fill();
+      c.beginPath();
+      c.arc(x, cy, r, Math.PI * 0.86, Math.PI * 2.14);
+      c.quadraticCurveTo(x + r * 0.42, cy + r * 1.02, x, y);
+      c.quadraticCurveTo(x - r * 0.42, cy + r * 1.02, x + r * Math.cos(Math.PI * 0.86), cy + r * Math.sin(Math.PI * 0.86));
+      c.closePath();
+      c.fillStyle = o.fillColor; c.fill();
+      if (o.dash) c.setLineDash([3, 2.5]);
+      c.lineWidth = o.weight; c.strokeStyle = o.color; c.lineJoin = "round"; c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.font = `700 ${Math.round(r * 1.2)}px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif`;
+      c.fillText(o.letter, x, cy + r * 0.43);
+      if (o.count > 1) {
+        const bx = x + r * 0.85, by = cy - r * 0.75, br = Math.max(6, r * 0.55);
+        c.beginPath(); c.arc(bx, by, br, 0, 7); c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1; c.strokeStyle = "#5f6368"; c.stroke();
+        c.fillStyle = "#202124"; c.font = `700 ${Math.round(br * 1.45)}px Roboto,system-ui,sans-serif`; c.fillText(o.count > 9 ? "9+" : o.count, bx, by + br * 0.52);
+      }
       c.restore();
     }
   });
@@ -887,10 +997,18 @@ function initMap() {
       this._point = this._map.latLngToLayerPoint(this._latlng).add([this.options.dx || 0, this.options.dy || 0]);
       this._updateBounds();
     },
-    _updatePath() { this._renderer._updateLetterPin(this); }
+    _updateBounds() {
+      const r = this._radius, p = this._point;
+      this._pxBounds = L.bounds([p.x - r - 5, p.y - r * (PIN_H + 1) - 8], [p.x + r + 10, p.y + 6]);
+    },
+    _updatePath() { this._renderer._updateLetterPin(this); },
+    _containsPoint(q) {
+      const r = this._radius, p = this._point;
+      return q.distanceTo([p.x, p.y - r * PIN_H]) <= r + 3 || (Math.abs(q.x - p.x) < r * 0.5 && q.y <= p.y + 3 && q.y > p.y - r * PIN_H);
+    }
   });
   map = L.map("map", { preferCanvas: true, zoomControl: false, minZoom: 9, maxBounds: [[40.6, 27.7], [41.8, 30.2]], maxBoundsViscosity: 0.8 }).setView([41.0082, 28.9784], 10);
-  L.control.zoom({ position: "bottomleft" }).addTo(map);
+  L.control.zoom({ position: "bottomright" }).addTo(map);
   // Ücretsiz, API anahtarı gerektirmeyen altlıklar
   const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin", attribution: "&copy; OpenStreetMap katkıda bulunanlar"
@@ -898,40 +1016,29 @@ function initMap() {
   const esriStreet = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Tiles &copy; Esri"
   });
-  const esriGray = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 16, attribution: "Tiles &copy; Esri"
+  const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics"
   });
-  // OpenStreetMap, sayfa adresi bildirmeyen istekleri engeller ("Access blocked"). Dosya bilgisayardan çift tıklanarak
-  // açıldığında adres olmadığı için doğrudan Esri haritası kullanılır.
-  const web = /^https?:$/.test(location.protocol);
-  (web ? osm : esriStreet).addTo(map);
-  L.control.layers({ ...(web ? { "OpenStreetMap": osm } : {}), "Esri Cadde": esriStreet, "Esri Açık Gri": esriGray }, null, { position: "bottomright" }).addTo(map);
-  osm.on("tileerror", () => {
-    if (++tileFails === 6) {
-      $("diag").textContent += " | OSM karoları yüklenemedi, Esri haritasına geçildi";
-      map.removeLayer(osm);
-      esriStreet.addTo(map);
-    }
-  });
+  // Ana harita açılamazsa (eski cihaz, dosyadan açma) OpenStreetMap, o da olmazsa Esri kullanılır.
+  // OpenStreetMap adres bildirmeyen istekleri engellediği için dosyadan açıldığında doğrudan Esri gelir.
+  const web = /^https?:$/.test(location.protocol), plain = web ? osm : esriStreet;
+  const ctl = L.control.layers(null, null, { position: "bottomleft" }).addTo(map);
+  osm.on("tileerror", () => { if (++tileFails === 6 && map.hasLayer(osm)) { map.removeLayer(osm); esriStreet.addTo(map); } });
+  vectorBase().then(v => { v.addTo(map); ctl.addBaseLayer(v, "Harita"); })
+    .catch(e => { console.warn("Altlık:", e); plain.addTo(map); ctl.addBaseLayer(plain, "Harita"); })
+    .finally(() => ctl.addBaseLayer(sat, "Uydu"));
   layer = L.layerGroup().addTo(map);
-  // Kullanıcı katmanlarını aç/kapat düğmeleri
-  layCtl = L.control({ position: "topright" });
-  layCtl.onAdd = () => {
-    const d = L.DomUtil.create("div", "layers");
-    L.DomEvent.disableClickPropagation(d);
-    d.addEventListener("click", e => { const b = e.target.closest(".lay"); if (b) toggleOwner(b.dataset.owner); });
-    return d;
-  };
-  layCtl.addTo(map);
+  let size = pinSize();
+  map.on("zoomend", () => { if (pinSize() !== size) { size = pinSize(); renderMarkers(false); } });
+  if (document.fonts) document.fonts.load("700 14px Roboto").then(() => renderMarkers(false)).catch(() => {});
   renderLayerButtons();
   setTimeout(() => map.invalidateSize(), 100);
   return true;
 }
 function renderLayerButtons() {
-  if (!layCtl) return;
-  layCtl.getContainer().innerHTML = USERS.map(u => {
+  $("layerBtns").innerHTML = USERS.map(u => {
     const on = !hidden.has(u.username), ds = DS[u.username], n = ds ? ds.records.filter(r => !r.banned).length : 0;
-    return `<button type="button" class="lay${on ? "" : " off"}" data-owner="${esc(u.username)}" aria-pressed="${on}" title="${on ? "Kapatmak" : "Açmak"} için tıklayın"><b>${esc(u.letter)}</b><span>${esc(first(u.username))} (${n})</span></button>`;
+    return `<button type="button" class="lay${on ? "" : " off"}" data-owner="${esc(u.username)}" aria-pressed="${on}" title="${on ? "Kapatmak" : "Açmak"} için tıklayın"><b>${esc(u.letter)}</b><span>${esc(first(u.username))} ${n}</span></button>`;
   }).join("");
 }
 function toggleOwner(o) {
@@ -941,6 +1048,7 @@ function toggleOwner(o) {
   renderLayerButtons();
   renderAll(false);
 }
+$("layerBtns").addEventListener("click", e => { const b = e.target.closest(".lay"); if (b) toggleOwner(b.dataset.owner); });
 function renderBucketChips() {
   const keys = Object.keys(BUCKETS).reverse();
   const chip = (v, on, html) => `<button type="button" class="chip${on ? " on" : ""}" data-b="${v}" aria-pressed="${on}">${html}</button>`;
@@ -1316,11 +1424,11 @@ function popupHtml(g, m, at) {
   return `<div style="min-width:240px">
     <div style="font-weight:700;margin-bottom:6px"><span class="own">${esc(userOf(g.owner).letter)}</span>${esc(userOf(g.owner).label)} · ${m.length > 1 ? `bu adreste ${m.length} firma` : "1 firma"}</div><div style="max-height:min(220px,34vh);overflow-y:auto">${rows}</div>
     <div style="font-size:11px;color:#64748b;margin-top:6px">${bad ? `<b style="color:#991b1b">Adres bulunamadı, bu pin firmanın gerçek yeri değil.</b><br>${esc(g.reason)}<br>${at && at.district ? `Pin ${esc(at.district)} ilçesinin ortasına kondu.` : "İlçe bilinmediği için pin denize kondu."}` : `${note}<br>Bulunan: ${esc(g.matchedAddress || g.address)} (${g.coords.lat.toFixed(5)}, ${g.coords.lng.toFixed(5)})`}</div>
-    <a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#7c3aed;margin-right:6px">${m.length > 1 ? `Konumu düzelt (${m.length} firma birlikte)` : "Konumu düzelt"}</a>${g.quality === "manual" ? `<a class="dir undobtn" data-key="${esc(g.id)}" href="#" style="background:#000;margin-right:6px">${prevOf(g) ? "Eski konumuna döndür" : "Tekrar hatalıya al"}</a>` : ""}<a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
+    <a class="dir fixbtn" data-key="${esc(g.id)}" href="#" style="background:#e8f0fe;color:#1967d2!important;margin-right:6px">${m.length > 1 ? `Konumu düzelt (${m.length} firma birlikte)` : "Konumu düzelt"}</a>${g.quality === "manual" ? `<a class="dir undobtn" data-key="${esc(g.id)}" href="#" style="background:#202124;margin-right:6px">${prevOf(g) ? "Eski konumuna döndür" : "Tekrar hatalıya al"}</a>` : ""}<a class="dir" href="${dir}" target="_blank" rel="noopener noreferrer">${bad ? "Google Maps'te ara" : "Yol Tarifi (Google Maps)"}</a></div>`;
 }
 function openPopup(marker, g, m, at) {
   if (fixId) return;   // düzeltme sırasında pine dokunmak da konum seçer
-  const pop = L.popup({ maxWidth: 330, offset: [marker.options.dx || 0, marker.options.dy || 0] }).setLatLng(marker.getLatLng());
+  const pop = L.popup({ maxWidth: 330, offset: [marker.options.dx || 0, (marker.options.dy || 0) - marker.options.radius * (PIN_H + 1) + 8], autoPanPaddingTopLeft: [16, 126], autoPanPaddingBottomRight: [16, 20] }).setLatLng(marker.getLatLng());
   pop._render = () => pop.setContent(popupHtml(g, m.filter(c => !c.banned), at));
   pop._render();
   curPopup = pop;
@@ -1362,21 +1470,22 @@ function renderMarkers(fit = true) {
     if (!at.has(k)) at.set(k, []);
     at.get(k).push(g);
   }
+  show.sort((a, b) => xy(b[0]).lat - xy(a[0]).lat);   // güneydeki pin öndedir
   for (const [g, m] of show) {
     const approx = g.status === "approx", bad = !g.coords, mc = m.find(markOf), marked = !!mc, b = domBucket(m);
-    const r = (m.length > 1 ? 13 : 11) + (marked ? 2 : 0);
+    const r = pinSize() + (m.length > 1 ? 1 : 0) + (marked ? 1 : 0);
     // Farklı adresler tam aynı noktaya düştüyse (ör. yalnızca cadde bulunduysa) üst üste binmesin, yan yana açılsın
     const same = at.get(pos(g)), n = same.length, i = same.indexOf(g);
-    const ring = n < 2 ? 0 : 12 / Math.sin(Math.PI / n), ang = Math.PI + 2 * Math.PI * i / n;
+    const ring = n < 2 ? 0 : (pinSize() + 2) / Math.sin(Math.PI / n), ang = Math.PI + 2 * Math.PI * i / n;
     const dx = Math.round(ring * Math.cos(ang)), dy = Math.round(ring * Math.sin(ang));
     const marker = new LetterPin([xy(g).lat, xy(g).lng], {
-      radius: r, dx, dy, letter: userOf(g.owner).letter, letterColor: "#fff", fillColor: bad ? "#000" : b.color, fillOpacity: bad ? 1 : 0.94,
-      color: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : approx ? "#0f172a" : "#fff", weight: marked ? 4 : 2, opacity: 1, dashArray: approx ? "3 3" : null
+      radius: r, dx, dy, letter: userOf(g.owner).letter, count: m.length, fillColor: bad ? "#000" : b.color,
+      color: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : approx ? "#202124" : "#fff", weight: marked ? 3.5 : approx ? 1.5 : 1.8, dash: approx
     });
     marker.on("click", () => openPopup(marker, g, m, failed.get(g)));
     marker.addTo(layer);
   }
-  if (fit === true && show.length) map.fitBounds(show.map(([g]) => [xy(g).lat, xy(g).lng]), { padding: [35, 35], maxZoom: 14 });
+  if (fit === true && show.length) map.fitBounds(show.map(([g]) => [xy(g).lat, xy(g).lng]), { paddingTopLeft: [40, 130], paddingBottomRight: [60, 40], maxZoom: 14 });
 }
 
 function renderIssues() {
@@ -1496,7 +1605,6 @@ async function openUser(rawQuery) {
   $("roleBadge").textContent = `${userOf(user).label} olarak açık. İki kullanıcının firmaları birlikte gösterilir, tüm yetkiler açık.`;
   $("targetUser").value = user;
   renderFormatHelp(); renderKeyWarn();
-  $("sidebar").classList.remove("open");
   initMap();
   say("Firmalar yükleniyor...");
   skippedLines = [];
@@ -1668,7 +1776,7 @@ function startFix(id) {
   if (!g || !map) return;
   cancelFix();
   fixId = id;
-  $("sidebar").classList.remove("open");
+  drawer(false);
   map.closePopup();
   map.getContainer().style.cursor = "crosshair";
   map.on("click", onFixClick);
@@ -1737,12 +1845,14 @@ $("diagBtn").addEventListener("click", async () => {
 });
 $("clearCacheBtn").addEventListener("click", () => { geoCache = {}; try { localStorage.removeItem(CACHE_KEY); } catch {} say("Önbellek temizlendi."); });
 $("bucketChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) pickBucket(b.dataset.b); });
-$("mobileToggle").addEventListener("click", () => { $("sidebar").classList.toggle("open"); setTimeout(() => map && map.invalidateSize(), 250); });
+const drawer = on => { $("sidebar").classList.toggle("open", on); document.body.classList.toggle("drawer", on); };
+$("mobileToggle").addEventListener("click", () => drawer(!$("sidebar").classList.contains("open")));
+const pickUser = v => { if (resolveUser(v)) drawer(false); openUser(v); };
 const ui = $("userInput");
 ui.addEventListener("focus", () => renderDropdown(currentUser && ui.value === currentUser ? "" : ui.value));
 ui.addEventListener("input", () => renderDropdown(ui.value));
-ui.addEventListener("keydown", e => { if (e.key === "Enter") openUser(ui.value); });
-$("userDropdown").addEventListener("click", e => { const o = e.target.closest(".uopt"); if (o) openUser(o.dataset.user); });
+ui.addEventListener("keydown", e => { if (e.key === "Enter") pickUser(ui.value); });
+$("userDropdown").addEventListener("click", e => { const o = e.target.closest(".uopt"); if (o) pickUser(o.dataset.user); });
 document.addEventListener("click", e => { if (!e.target.closest(".picker")) $("userDropdown").classList.remove("open"); });
 const guarded = fn => async () => { busy++; try { await fn(); } finally { busy--; } };
 const runUpload = guarded(adminProcess);
@@ -1767,7 +1877,9 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.act === "note") setNote(t.dataset.key, t.value); });
 let searchTimer;
-$("searchInput").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => renderMarkers(), 200); });
+const searchLook = () => $("searchBox").classList.toggle("has", !!$("searchInput").value);
+$("searchClear").addEventListener("click", () => { $("searchInput").value = ""; searchLook(); renderMarkers(); });
+$("searchInput").addEventListener("input", () => { searchLook(); clearTimeout(searchTimer); searchTimer = setTimeout(() => renderMarkers(), 200); });
 $("strictMode").addEventListener("change", () => { renderMarkers(); renderIssues(); });
 window.addEventListener("resize", () => map && map.invalidateSize());
 $("csvFile").addEventListener("change", async e => {
@@ -1809,7 +1921,7 @@ const lastUser = resolveUser(lsGet(LS.last));
 loadConfig().then(() => {
   $("dbUrlInput").value = CFG.dbUrl;
   if (lastUser) openUser(lastUser);
-  else { say("Başlamak için yukarıdan kullanıcı seçin."); $("sidebar").classList.add("open"); }
+  else { say("Başlamak için yukarıdan kullanıcı seçin."); drawer(true); }
 });
 </script>
 </body>
