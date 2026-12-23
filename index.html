@@ -142,6 +142,12 @@ input[type=checkbox]{accent-color:#a95dcb}
 #toast button{background:#fff;color:#8a3fae}
 .ico,.ico:hover{border:0}.ico{background:none}.ico:hover{background:#f5ebf9}
 .leaflet-container a:not(.dir):not(.leaflet-popup-close-button){color:#8a3fae}
+#mobileToggle{color:#a95dcb}
+#sidebar h2,#sidebar summary{color:#a95dcb!important}
+.own{background:#a95dcb}
+#sidebar input[type=checkbox]{accent-color:#a95dcb}
+#sidebar input[type=file]::file-selector-button{background:#f0dff7;color:#7b3a9b;border:0;border-radius:14px;padding:6px 12px;font-weight:500;margin-right:8px}
+.leaflet-control-layers-selector{accent-color:#a95dcb}
 </style>
 </head>
 <body>
@@ -1049,8 +1055,8 @@ function initMap() {
 }
 function renderLayerButtons() {
   $("layerBtns").innerHTML = USERS.map(u => {
-    const on = !hidden.has(u.username), ds = DS[u.username], n = ds ? ds.records.filter(r => !r.banned).length : 0;
-    return `<button type="button" class="lay${on ? "" : " off"}" data-owner="${esc(u.username)}" aria-pressed="${on}" title="${on ? "Kapatmak" : "Açmak"} için tıklayın"><b>${esc(u.letter)}</b><span>${esc(first(u.username))} ${n}</span></button>`;
+    const on = !hidden.has(u.username);
+    return `<button type="button" class="lay${on ? "" : " off"}" data-owner="${esc(u.username)}" aria-pressed="${on}" title="${on ? "Kapatmak" : "Açmak"} için tıklayın"><b>${esc(u.letter)}</b><span>${esc(first(u.username))}</span></button>`;
   }).join("");
 }
 function toggleOwner(o) {
