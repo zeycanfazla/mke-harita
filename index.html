@@ -1003,7 +1003,6 @@ function initMap() {
       c.setLineDash([]);
       c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
       c.font = `700 ${Math.round(r * 1.2)}px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif`;
-      if (o.fillColor === BUCKETS.NEVER.color) { c.lineWidth = r * 0.24; c.strokeStyle = "#8a6100"; c.strokeText(o.letter, x, cy + r * 0.43); }   // sarıda beyaz harf okunsun
       c.fillText(o.letter, x, cy + r * 0.43);
       if (o.count > 1) {
         const bx = x + r * 0.85, by = cy - r * 0.75, br = Math.max(6, r * 0.55);
