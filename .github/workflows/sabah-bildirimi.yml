@@ -1,0 +1,33 @@
+name: Sabah bildirimi
+# GitHub zamanlanmış görevleri geciktirebilir. Bu yüzden erken başlar, 08.50'yi (Türkiye) bekler ve günde yalnızca bir kez gönderir.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+    - cron: "47 4 * * *"
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      deneme:
+        description: "Hemen deneme bildirimi gönder"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: sabah-bildirimi
+  cancel-in-progress: false
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts web-push@3.6.7
+        working-directory: .github/scripts
+      - run: node .github/scripts/bildirim.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          DENEME: ${{ github.event_name == 'workflow_dispatch' && inputs.deneme }}
