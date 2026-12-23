@@ -219,6 +219,14 @@ input[type=checkbox]{accent-color:#a95dcb}
 #sheet .tgt svg{width:19px;height:19px}#sheet .tgt.on{color:#a95dcb;background:#f0dff7}
 .area.base{background:#f8f0fb;border-color:#d9b3ea;color:#8a3fae;padding:3px 4px 3px 12px;gap:8px}.area.base span{flex:1;min-width:0}.area.base small{display:block;font-size:11px;color:#5f6368}.area.base b{display:block;font-size:13px;font-weight:500;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sea{position:absolute;left:-70px;top:8px;width:185px;background:rgba(255,255,255,.94);border-left:3px solid #000;border-radius:6px;padding:5px 9px;font:400 11px/1.35 Roboto,system-ui,sans-serif;color:#3c4043;box-shadow:0 1px 3px rgba(0,0,0,.25)}.sea b{color:#000}
+
+.tm{font-style:normal;font-size:11px;font-weight:700;background:#a95dcb;color:#fff;border-radius:8px;padding:1px 6px;margin-right:5px}
+.ftime{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px;color:#3c4043}.ftime span{flex:1}.ftime select{width:76px;margin:0}
+.lcard{display:flex;flex-direction:column;max-width:620px;height:86vh;overflow:hidden}#listChips{flex-wrap:wrap;margin:10px 0 4px}#listBody{flex:1;overflow-y:auto;min-height:0}
+.lrow{display:flex;align-items:center;gap:10px;margin:0;padding:9px 2px;border-bottom:1px solid #f1f3f4;font-weight:400;cursor:pointer}.lrow input{width:19px;height:19px;flex:none;margin:0;accent-color:#a95dcb}.lrow .own{margin:0;flex:none}.lt{flex:1;min-width:0}.lt b{display:block;font-size:13px;font-weight:500;color:#202124}.lt small{display:block;font-size:12px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lt em{font-style:normal;font-size:11px;color:#c5221f}.lall{font-weight:500;font-size:13px}
+#listDel{flex:none;border-radius:18px;padding:11px;margin:10px 0 0;background:#d93025;color:#fff}#listDel:disabled{background:#f1f3f4;color:#80868b}
+.ask #askText{font-size:14px;line-height:1.5;color:#3c4043;white-space:pre-line;margin:10px 0 14px;max-height:58vh;overflow:auto}#askText:has(h4){white-space:normal}#askText h4{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#202124;margin:12px 0 6px}#askText h4 .own{margin:0}
+.ur{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid #f1f3f4}.ur b{min-width:34px;text-align:right;font-size:16px;color:#7b3a9b}.ur.bad b{color:#d93025}.uback{background:#f8f0fb;border-radius:12px;padding:10px 12px;margin:8px 0}.uback b{font-weight:500;color:#202124}.uback ul{margin:6px 0 0;padding-left:18px}.uback small{display:block;color:#5f6368}.uw{background:#fef7e0;border-radius:10px;padding:8px 10px;margin:0 0 8px!important;font-size:13px}
 </style>
 </head>
 <body>
@@ -243,6 +251,7 @@ input[type=checkbox]{accent-color:#a95dcb}
   <div class="row"><button id="reportBtn" type="button">Özet ekranı</button><button id="xlsxBtn" type="button" class="secondary">Excel olarak indir</button></div>
   <button id="outBtn" type="button" class="secondary">İstanbul dışı firmalar</button>
   <button id="addBtn" type="button" class="secondary">+ Haritadan yeni firma ekle</button>
+  <button id="listBtn" type="button" class="secondary">Firma listesi ve silme</button>
   <button id="pushBtn" type="button" class="secondary">Bu cihazda sabah bildirimini aç</button>
   <div class="box" id="pushInfo"></div>
 
@@ -288,16 +297,11 @@ input[type=checkbox]{accent-color:#a95dcb}
     <div class="box warn" id="vapidBox"></div>
     <button id="clearCacheBtn" type="button" class="secondary">Yerel Önbelleği Temizle</button>
     </details>
-    <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Adres test aracı (hata ayıklama)</summary>
-      <input id="diagInput" type="text" placeholder="Tam adresi yazın...">
-      <button id="diagBtn" type="button" class="secondary">Test Et</button>
-      <pre id="diagOut" style="white-space:pre-wrap;font-size:11px;max-height:320px;overflow:auto;background:#f1f5f9;padding:6px;border-radius:6px;margin-top:6px"></pre>
-    </details>
   </div>
 
   <div class="status" id="statusText">Hazır.</div>
   <div class="status" id="summary"></div>
-  <div class="small" id="diag" style="margin-top:6px">Servisler test ediliyor...</div>
+  <div class="small" id="diag" style="display:none">Servisler test ediliyor...</div>
   <div class="box err" id="errBox"></div>
   <div class="box warn" id="warnBox"></div>
 </aside>
@@ -309,9 +313,10 @@ input[type=checkbox]{accent-color:#a95dcb}
   <button type="button" data-mb="me" title="Konumum" aria-label="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>
 </div>
 <section id="sheet" aria-label="Yakınımda ve rota"><div class="shead"><button type="button" class="tab" data-tab="near">Yakınımda</button><button type="button" class="tab" data-tab="route">Rota</button><button type="button" class="tab" data-tab="plan">Takvim</button><button type="button" class="ico" data-close="1" aria-label="Kapat">✕</button></div><div id="sheetBody"></div></section>
-<div class="modal" id="askModal" style="z-index:3500"><div class="modal-card ask" role="alertdialog" aria-labelledby="askTitle"><b id="askTitle"></b><p id="askText"></p><div class="row"><button id="askNo" type="button" class="secondary">Vazgeç</button><button id="askOk" type="button">Devam et</button></div></div></div>
+<div class="modal" id="askModal" style="z-index:3500"><div class="modal-card ask" role="alertdialog" aria-labelledby="askTitle"><b id="askTitle"></b><div id="askText"></div><div class="row"><button id="askNo" type="button" class="secondary">Vazgeç</button><button id="askOk" type="button">Devam et</button></div></div></div>
 <div id="toast" role="status"><span id="toastText"></span><button id="toastCancel" type="button">İptal</button></div>
 <div class="modal" id="outModal"><div class="modal-card"><div class="modal-head"><b>İstanbul dışı firmalar</b><button id="outClose" type="button" class="secondary">Kapat</button></div><p class="hint">Haritada İstanbul ile Gebze, Çayırova ve Dilovası gösterilir. Diğer adresler burada il il listelenir.</p><input id="outSearch" type="text" placeholder="Firma, kod, adres veya il ara"><div class="chips" id="outChips" style="margin:10px 0 0"></div><div id="outBody"></div></div></div>
+<div class="modal" id="listModal"><div class="modal-card lcard"><div class="modal-head"><b>Firma listesi</b><button id="listClose" type="button" class="secondary">Kapat</button></div><input id="listSearch" type="text" placeholder="Firma, kod veya adres ara" style="margin-top:8px"><div class="chips" id="listChips"></div><label class="lrow lall"><input type="checkbox" id="listAll"><span id="listCount"></span></label><div id="listBody"></div><button id="listDel" type="button" disabled></button></div></div>
 <div class="modal" id="firmModal"><div class="modal-card narrow"><div class="modal-head"><b id="firmTitle"></b><button id="firmClose" type="button" class="secondary">Kapat</button></div><div id="firmBody"></div></div></div>
 <div class="modal" id="sumModal"><div class="modal-card"><div class="modal-head"><b>Ziyaret özeti</b><button id="sumClose" type="button" class="secondary">Kapat</button></div><div id="sumBody"></div></div></div>
 <div class="modal" id="banModal">
@@ -810,10 +815,12 @@ function toastUndo(msg, fn) { toast(msg); toastFn = fn; $("toastCancel").textCon
 let askDone = null;
 function ask(title, text, okText = "Devam et") {
   if (askDone) askDone(false);
-  $("askTitle").textContent = title; $("askText").textContent = text || ""; $("askOk").textContent = okText;
+  $("askNo").style.display = ""; $("askTitle").textContent = title; $("askText").textContent = text || ""; $("askOk").textContent = okText;
   $("askModal").classList.add("open"); $("askOk").focus();
   return new Promise(res => { askDone = v => { askDone = null; $("askModal").classList.remove("open"); res(v); }; });
 }
+// Yalnızca "Tamam" düğmesi olan bilgi penceresi
+function tell(title, html) { const p = ask(title, "", "Tamam"); $("askNo").style.display = "none"; $("askText").innerHTML = html; return p; }
 const hideToast = () => $("toast").classList.remove("open");
 const say = (msg, pop) => { $("statusText").textContent = msg; if (pop) toast(msg); };
 
@@ -1127,7 +1134,15 @@ function initMap() {
       c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
       c.font = `700 ${Math.round(r * 1.2)}px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif`;
       c.fillText(o.letter, x, cy + r * 0.43);
-      if (o.due) {   // günü gelen plan: sayının yerinde ünlem
+      if (o.time) {   // bugünkü randevu: ünlem veya sayının yerinde saat
+        const h = Math.max(15, r * 1.35), fs = Math.round(h * 0.72), ck = h * 0.29;
+        c.font = `700 ${fs}px Roboto,system-ui,sans-serif`; c.textAlign = "left";
+        const w = c.measureText(o.time).width + ck * 2 + 14, bx = x + r * 0.35, by = cy - r * 0.95, cx = bx + 5 + ck;
+        c.beginPath(); c.roundRect ? c.roundRect(bx, by - h / 2, w, h, h / 2) : c.rect(bx, by - h / 2, w, h);
+        c.fillStyle = "#a95dcb"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
+        c.lineWidth = 1.3; c.lineCap = "round"; c.beginPath(); c.arc(cx, by, ck, 0, 7); c.moveTo(cx, by - ck * 0.6); c.lineTo(cx, by); c.lineTo(cx + ck * 0.5, by + ck * 0.2); c.stroke();
+        c.fillStyle = "#fff"; c.fillText(o.time, cx + ck + 3.5, by + fs * 0.36);
+      } else if (o.due) {   // günü gelen plan: sayının yerinde ünlem
         const bx = x + r * 0.85, by = cy - r * 0.75, br = Math.max(7, r * 0.6);
         c.beginPath(); c.arc(bx, by, br, 0, 7); c.fillStyle = "#a95dcb"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
         c.fillStyle = "#fff"; c.font = `800 ${Math.round(br * 1.6)}px Roboto,system-ui,sans-serif`; c.fillText("!", bx, by + br * 0.56);
@@ -1146,7 +1161,7 @@ function initMap() {
     },
     _updateBounds() {
       const r = this._radius, p = this._point;
-      this._pxBounds = L.bounds([p.x - r - 12, p.y - r * (PIN_H + 1) - 8], [p.x + r + 10, p.y + 6]);
+      this._pxBounds = L.bounds([p.x - r - 12, p.y - r * (PIN_H + 1) - 12], [p.x + r + (this.options.time ? 62 : 10), p.y + 6]);
     },
     _updatePath() { this._renderer._updateLetterPin(this); },
     _containsPoint(q) {
@@ -1305,6 +1320,7 @@ const firmsJson = ds => { const by = new Map(ds.groups.map(g => [g.key, g])); re
 async function saveUpload(ds) {
   const d = await saveDoc(ds.owner, d => {
     d.uploadedAt = ds.uploadedAt;
+    d.bans = fixBans(d.bans, ds.records).bans;
     d.firms = firmsJson(ds);
     putFixes(d, ds.fixes);
     putKv(d, ds.kv);
@@ -1480,6 +1496,8 @@ async function commitKv(ds, changes, what) {
 const logOf = r => Object.entries(DS[r.owner].kv.log).filter(([, v]) => v.c === r.code && !v.del).map(([id, v]) => ({ id, ...v })).sort((a, b) => (parseDate(b.d) || 0) - (parseDate(a.d) || 0) || String(b.at).localeCompare(String(a.at)));
 const visitsOf = r => logOf(r).filter(x => !x.note);   // "note" olanlar ziyaret değil, yalnızca nottur
 const planOf = r => { const p = DS[r.owner].kv.plan[r.code]; return p && p.d ? p : null; };
+const timeOf = r => { const p = planOf(r); return (p && /^\d\d\.\d\d$/.test(p.t || "") && p.t) || ""; };   // randevu saati "14.00"; rota sırasını etkilemez
+const todayTime = r => { const p = planOf(r), d = p && parseDate(p.d); return d && +d === +day0() ? timeOf(r) : ""; };
 const isDue = r => { const p = planOf(r), d = p && parseDate(p.d); return !!d && d <= day0(); };
 const visitMark = r => { const v = DS[r.owner].visits[r.code]; return v && !v.undo && r.days === 0 && v.d === r.lastVisit ? v : null; };
 // Silinen ziyaretten sonra geçerli tarih: kalan kayıtların en yenisi, o da yoksa listedeki tarih
@@ -1489,12 +1507,12 @@ function undoVisit(r, d) {
   const rest = visitsOf(r).find(x => x.d !== d), a = rest && parseDate(rest.d), b = parseDate(v.prev);
   return [["visits", r.code, a && (!b || a > b) ? { d: rest.d, prev: v.prev || "", was: d } : { d, prev: v.prev || "", undo: true }]];
 }
-function saveVisit(uid, { d, n = "", next = "", nn = "" }) {
+function saveVisit(uid, { d, n = "", next = "", nn = "", nt = "" }) {
   const r = recByUid(uid);
   if (!r) return;
-  const old = planOf(r), a = parseDate(d), b = parseDate(r.lastVisit), ch = [["log", `${r.code}_${Date.now()}`, { c: r.code, d, n: n.trim().slice(0, 500), ...(old ? { pl: { d: old.d, n: old.n || "" } } : {}) }]];
+  const old = planOf(r), a = parseDate(d), b = parseDate(r.lastVisit), ch = [["log", `${r.code}_${Date.now()}`, { c: r.code, d, n: n.trim().slice(0, 500), ...(old ? { pl: { d: old.d, n: old.n || "", t: old.t || "" } } : {}) }]];
   if (a && (!b || a > b)) ch.push(["visits", r.code, { d, prev: r.lastVisit || "" }]);
-  if (next || planOf(r)) ch.push(["plan", r.code, { d: next, n: next ? nn.trim().slice(0, 200) : "" }]);
+  if (next || planOf(r)) ch.push(["plan", r.code, { d: next, n: next ? nn.trim().slice(0, 200) : "", t: next ? nt : "" }]);
   return commitKv(DS[r.owner], ch, `${r.name}: ${d === trDate(new Date()) ? "bugünkü" : d + " tarihli"} ziyaret işlendi`);
 }
 const planBack = (r, xs) => { const x = xs.find(x => x.pl && x.pl.d); return x && !planOf(r) ? [["plan", r.code, x.pl]] : []; };   // geri alınan ziyaretin kapattığı plan geri gelir
@@ -1525,7 +1543,8 @@ function toggleVisit(uid) {
 // ---- Firma penceresi: ziyaret formu, sonraki ziyaret, geçmiş
 let firmUid = "", firmMode = "", addAt = null;
 const plusDays = n => { const d = day0(); d.setDate(d.getDate() + n); return fmtDate(d); };
-const planChips = `<div class="chips qd">${[["1 hafta", 7], ["2 hafta", 14], ["1 ay", 30], ["3 ay", 90]].map(([t, n]) => `<button type="button" class="chip" data-q="${n}">${t}</button>`).join("")}</div>`;
+const planChips = now => `<div class="chips qd">${[...(now ? [["Bugün", 0]] : []), ["Yarın", 1], ["1 hafta", 7], ["2 hafta", 14], ["1 ay", 30], ["3 ay", 90]].map(([t, n]) => `<button type="button" class="chip" data-q="${n}">${t}</button>`).join("")}</div>`;
+const timeHtml = t => { const [h, m] = (t || ".").split("."), op = (v, s, x = v) => `<option value="${v}"${v === s ? " selected" : ""}>${x}</option>`, n2 = i => String(i).padStart(2, "0"); return `<div class="ftime"><span>Randevu saati</span><select id="fHour" aria-label="Randevu saati">${op("", h, "Yok")}${Array.from({ length: 24 }, (_, i) => op(n2(i), h)).join("")}</select><b>.</b><select id="fMin" aria-label="Randevu dakikası">${Array.from({ length: 12 }, (_, i) => op(n2(i * 5), m || "00")).join("")}</select></div>`; };
 function openFirm(uid, mode) { firmUid = uid; firmMode = mode; renderFirm(); $("firmModal").classList.add("open"); }
 function closeFirm() { firmUid = ""; firmMode = ""; addAt = null; $("firmModal").classList.remove("open"); }
 function renderFirm() {
@@ -1533,7 +1552,7 @@ function renderFirm() {
   if (!r) { closeFirm(); return; }
   const p = planOf(r), log = logOf(r), today = fmtDate(new Date());
   $("firmTitle").textContent = ({ visit: "Ziyaret ekle", note: "Not ekle", hist: "Geçmiş ve plan" })[firmMode];
-  const planBox = `<label for="fNext">Sonraki ziyaret (isteğe bağlı)</label>${planChips}<input type="date" id="fNext" min="${today}" value="${firmMode === "visit" ? "" : p ? toIso(p.d) : ""}"><input type="text" id="fNextNote" maxlength="200" placeholder="Hatırlatma notu, ör. teklif için ara" value="${firmMode === "visit" ? "" : esc(p ? p.n || "" : "")}">`;
+  const planBox = `<label for="fNext">Sonraki ziyaret (isteğe bağlı)</label>${planChips(firmMode === "hist")}<input type="date" id="fNext" min="${today}" value="${firmMode === "visit" ? "" : p ? toIso(p.d) : ""}">${timeHtml(firmMode === "visit" ? "" : timeOf(r))}<input type="text" id="fNextNote" maxlength="200" placeholder="Hatırlatma notu, ör. teklif için ara" value="${firmMode === "visit" ? "" : esc(p ? p.n || "" : "")}">`;
   const head = `<p class="fh"><b>${esc(r.code)} - ${esc(r.name)}</b><br><small>${esc(r.address)}</small></p>`;
   if (firmMode === "note") {
     $("firmBody").innerHTML = head + `<label for="fNote">Not</label><textarea id="fNote" maxlength="500" placeholder="Ör. yetkili değişti, ocakta aranacak"></textarea><p class="hint">${visitMark(r) ? "Not bugünkü ziyarete eklenir." : "Yalnızca not eklenir, firma ziyaret edilmiş sayılmaz."}</p><button type="button" data-f="note">Notu kaydet</button>`;
@@ -1541,14 +1560,14 @@ function renderFirm() {
   }
   if (firmMode === "visit") {
     $("firmBody").innerHTML = head + `<label for="fDate">Ziyaret tarihi</label><input type="date" id="fDate" max="${today}" value="${today}"><label for="fNote">Not (isteğe bağlı)</label><textarea id="fNote" maxlength="500" placeholder="Ne konuşuldu? Ör. teklif istedi, ocakta aranacak"></textarea>${planBox}
-      ${p ? `<p class="hint">Bu firma için ${esc(p.d)} tarihli bir plan vardı. Kaydedince o plan tamamlanmış sayılır.</p>` : ""}<button type="button" data-f="save">Kaydet</button>`;
+      ${p ? `<p class="hint">Bu firma için ${esc(p.d)}${timeOf(r) ? " saat " + timeOf(r) : ""} tarihli bir plan vardı. Kaydedince o plan tamamlanmış sayılır.</p>` : ""}<button type="button" data-f="save">Kaydet</button>`;
     return;
   }
   const old = r.lastVisit && !log.some(x => !x.note && x.d === r.lastVisit);
   $("firmBody").innerHTML = head + `${planBox}<div class="row"><button type="button" data-f="plan">Planı kaydet</button>${p ? `<button type="button" class="secondary" data-f="noplan">Planı kaldır</button>` : ""}</div>
     <h3>Ziyaretler ve notlar</h3>${log.map(x => `<div class="hrow"><div><b>${esc(x.d)}</b> <small>${x.note ? "Not · " : "Ziyaret · "}${esc(first(x.by || r.owner))}</small>${x.n ? `<p>${esc(x.n)}</p>` : `<p class="z">Not yazılmamış</p>`}</div><button type="button" class="ico" data-del="${esc(x.id)}" aria-label="Bu kaydı sil">✕</button></div>`).join("")}
     ${old ? `<div class="hrow"><div><b>${esc(r.lastVisit)}</b> <small>yüklenen listeden</small></div></div>` : ""}${log.length || old ? "" : `<p class="hint">Bu firmaya henüz ziyaret kaydedilmemiş.</p>`}
-    <button type="button" class="secondary" data-f="visit">+ Ziyaret ekle</button><button type="button" class="secondary" data-f="addnote">+ Not ekle</button>${isAdded(r) ? `<button type="button" class="secondary danger" data-f="delfirm">Eklediğim bu firmayı sil</button>` : ""}`;
+    <button type="button" class="secondary" data-f="visit">+ Ziyaret ekle</button><button type="button" class="secondary" data-f="addnote">+ Not ekle</button><button type="button" class="secondary danger" data-f="delfirm">Bu firmayı listeden sil</button>`;
 }
 const isAdded = r => { const a = DS[r.owner].kv.added[r.code]; return !!a && !a.del; };
 
@@ -1809,8 +1828,8 @@ function focusGroup(id) {
 const TARGET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
 const gripHtml = i => `<button type="button" class="grip" title="Tutup sürükleyin" aria-label="${i + 1}. durak: sırasını değiştirmek için sürükleyin veya yukarı/aşağı ok tuşlarına basın"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button>`;
 function stopRow(g, i) {
-  const cs = liveOf(g), c = cs[0], d = isDone(g);
-  return `<div class="srow${d ? " done" : ""}" data-id="${esc(g.id)}">${gripHtml(i)}<span class="sno">${d ? "✓" : i + 1}</span><button type="button" class="smain" data-go="${esc(g.id)}"><b>${esc(c ? c.name : g.address)}${cs.length > 1 ? ` +${cs.length - 1} firma` : ""}</b><small>${esc(c ? ageText(c) : "")} · ${esc(g.address)}</small></button>
+  const cs = liveOf(g), c = cs[0], d = isDone(g), tm = d ? "" : cs.map(todayTime).filter(Boolean).sort()[0] || "";
+  return `<div class="srow${d ? " done" : ""}" data-id="${esc(g.id)}">${gripHtml(i)}<span class="sno">${d ? "✓" : i + 1}</span><button type="button" class="smain" data-go="${esc(g.id)}"><b>${tm ? `<i class="tm">${tm}</i>` : ""}${esc(c ? c.name : g.address)}${cs.length > 1 ? ` +${cs.length - 1} firma` : ""}</b><small>${esc(c ? ageText(c) : "")} · ${esc(g.address)}</small></button>
     <button type="button" class="ico tgt${sugBase === g.id ? " on" : ""}" data-base="${esc(g.id)}" title="Bu firmaya göre öner" aria-label="Bu firmaya göre öner">${TARGET}</button><button type="button" class="ico" data-stop="${esc(g.id)}" aria-label="Rotadan çıkar">✕</button></div>`;
 }
 function renderSheet() {
@@ -2136,12 +2155,12 @@ function clearRoute() {
 }
 
 // ---- Takvim: planlanan ziyaretler
-const planned = () => records.filter(r => !r.banned && !hidden.has(r.owner) && planOf(r)).map(r => ({ r, p: planOf(r), d: parseDate(planOf(r).d) })).filter(x => x.d).sort((a, b) => a.d - b.d);
+const planned = () => records.filter(r => !r.banned && !hidden.has(r.owner) && planOf(r)).map(r => ({ r, p: planOf(r), d: parseDate(planOf(r).d) })).filter(x => x.d).sort((a, b) => a.d - b.d || (timeOf(a.r) || "99").localeCompare(timeOf(b.r) || "99"));
 function renderPlanCount() { const n = planned().filter(x => x.d <= day0()).length, e = $("planCount"); e.textContent = n || ""; e.style.display = n ? "" : "none"; }
 function planHtml() {
   const list = planned(), t = day0(), row = ({ r, p, d }) => {
     const diff = Math.round((d - t) / 864e5), when = diff < 0 ? `${-diff} gün gecikti` : diff === 0 ? "bugün" : diff === 1 ? "yarın" : `${diff} gün sonra`, gid = r.owner + "|" + r.gkey, on = route.ids.includes(gid);
-    return `<div class="srow"><span class="own">${esc(userOf(r.owner).letter)}</span><button type="button" class="smain" data-go="${esc(gid)}"><b>${esc(r.name)}</b><small${diff <= 0 ? ' class="late"' : ""}>${esc(p.d)} · ${when}</small>${p.n ? `<small>${esc(p.n)}</small>` : ""}</button><button type="button" class="mini${on ? " on" : ""}" data-stop="${esc(gid)}">${on ? "Rotada" : "+ Rota"}</button></div>`;
+    return `<div class="srow"><span class="own">${esc(userOf(r.owner).letter)}</span><button type="button" class="smain" data-go="${esc(gid)}"><b>${timeOf(r) ? `<i class="tm">${timeOf(r)}</i>` : ""}${esc(r.name)}</b><small${diff <= 0 ? ' class="late"' : ""}>${esc(p.d)} · ${when}</small>${p.n ? `<small>${esc(p.n)}</small>` : ""}</button><button type="button" class="mini${on ? " on" : ""}" data-stop="${esc(gid)}">${on ? "Rotada" : "+ Rota"}</button></div>`;
   };
   const due = list.filter(x => x.d <= t), next = list.filter(x => x.d > t);
   if (!list.length) return `<p class="hint">Planlanmış ziyaret yok. Bir firmaya dokunup <b>Geçmiş ve plan</b> deyin, sonraki ziyaret tarihini seçin.</p>`;
@@ -2194,11 +2213,116 @@ function renderOut() {
   $("outChips").innerHTML = [["ALL", "İkisi birlikte"], ...OWNERS.map(o => [o, first(o)])].map(([v, t]) => `<button type="button" class="chip${outOwner === v ? " on" : ""}" data-oo="${v}" aria-pressed="${outOwner === v}">${esc(t)}</button>`).join("");
   $("outBody").innerHTML = [...by].map(([il, a]) => `<h4>${esc(il)} (${a.length})</h4>` + a.map(r => {
     const b = BUCKETS[r.bucketKey], p = planOf(r);
-    return `<div class="orw"><span class="own">${esc(userOf(r.owner).letter)}</span><div class="obd"><b>${esc(r.code)} - ${esc(r.name)}</b><p>${esc(r.address)}</p><small><i class="dot" style="background:${b.color}"></i> ${r.lastVisit ? `Son ziyaret: ${esc(r.lastVisit)} (${ageText(r)})` : "Hiç gidilmedi"}${p ? ` · <span class="${isDue(r) ? "late" : ""}">Sonraki: ${esc(p.d)}</span>` : ""}</small>${visitButtons(r)}</div></div>`;
+    return `<div class="orw"><span class="own">${esc(userOf(r.owner).letter)}</span><div class="obd"><b>${esc(r.code)} - ${esc(r.name)}</b><p>${esc(r.address)}</p><small><i class="dot" style="background:${b.color}"></i> ${r.lastVisit ? `Son ziyaret: ${esc(r.lastVisit)} (${ageText(r)})` : "Hiç gidilmedi"}${p ? ` · <span class="${isDue(r) ? "late" : ""}">Sonraki: ${esc(p.d)}${timeOf(r) ? " · " + timeOf(r) : ""}</span>` : ""}</small>${visitButtons(r)}</div></div>`;
   }).join("")).join("") || `<p class="hint">${outCount() ? "Aramaya uyan firma yok." : "İstanbul, Gebze, Çayırova ve Dilovası dışında firma yok."}</p>`;
 }
 function openOut(q) { closeSheet(); drawer(false); $("outSearch").value = q || ""; renderOut(); $("outModal").classList.add("open"); }
 
+/* ================== FİRMA LİSTESİ VE SİLME ================== */
+let listOwner = "ALL", picked = new Set();   // picked: işaretlenen firmaların uid'leri
+const listRows = () => { const q = normText($("listSearch").value); return records.filter(r => (listOwner === "ALL" || r.owner === listOwner) && (!q || r._hay.includes(q))).sort((a, b) => a.name.localeCompare(b.name, "tr") || a.code.localeCompare(b.code)); };
+const LIST_MAX = 300;
+function renderList() {
+  const rs = listRows(), on = rs.filter(r => picked.has(r.uid)).length;
+  $("listChips").innerHTML = [["ALL", "İkisi birlikte"], ...OWNERS.map(o => [o, first(o)])].map(([v, t]) => `<button type="button" class="chip${listOwner === v ? " on" : ""}" data-lo="${v}" aria-pressed="${listOwner === v}">${esc(t)}</button>`).join("");
+  $("listBody").innerHTML = rs.slice(0, LIST_MAX).map(r => `<label class="lrow"><input type="checkbox" data-pick="${esc(r.uid)}"${picked.has(r.uid) ? " checked" : ""}><span class="own">${esc(userOf(r.owner).letter)}</span><span class="lt"><b>${esc(r.code)} - ${esc(r.name)}${r.banned ? ' <em>banlı</em>' : ""}</b><small>${esc(r.address)}</small></span></label>`).join("") +
+    (rs.length > LIST_MAX ? `<p class="hint">İlk ${LIST_MAX} firma gösteriliyor, diğerleri için arama yapın. "Tümünü seç" ${rs.length} firmanın hepsini seçer.</p>` : "") || `<p class="hint">${records.length ? "Aramaya uyan firma yok." : "Kayıtlı firma yok."}</p>`;
+  const a = $("listAll");
+  a.checked = rs.length > 0 && on === rs.length; a.indeterminate = on > 0 && on < rs.length; a.disabled = !rs.length;
+  $("listCount").textContent = `Tümünü seç (${rs.length})`;
+  $("listDel").textContent = picked.size ? `Seçilen ${picked.size} firmayı sil` : "Silmek için firma seçin"; $("listDel").disabled = !picked.size;
+}
+function openList() { if (!currentUser) { say("Önce adınızı seçin."); return; } closeSheet(); drawer(false); picked = new Set(); $("listSearch").value = ""; renderList(); $("listModal").classList.add("open"); }
+
+// Firmaları ve onlara ait ziyaret, not, plan ve ban kayıtlarını dosyadan çıkarır; geri alınabilmesi için çıkardıklarını döndürür.
+// Kayıtlar kalsaydı, ileride aynı kodla gelen başka bir firmaya yapışırdı. Elle düzeltilen adres konumları kalır.
+function takeOut(d, codes, all) {
+  const out = { firms: d.firms.filter(f => codes.has(f.code)), bans: [], visits: {}, log: {}, plan: {}, added: {} }, at = new Date().toISOString();
+  d.firms = d.firms.filter(f => !codes.has(f.code));
+  const left = new Set(d.firms.map(f => f.code)), hit = c => codes.has(c) || (all && !left.has(c));
+  out.bans = d.bans.filter(b => hit(b.code)); d.bans = d.bans.filter(b => !hit(b.code));
+  for (const [kind, code] of [["visits", k => k], ["plan", k => k], ["log", (k, v) => v.c]]) for (const [k, v] of Object.entries(d[kind])) if (hit(code(k, v))) { out[kind][k] = v; delete d[kind][k]; }
+  for (const [k, v] of Object.entries(d.added)) if (!v.del && hit(k)) { out.added[k] = v; d.added[k] = { ...v, del: true, by: currentUser, at }; }
+  return out;
+}
+function putBack(d, out) {
+  const have = new Set(d.firms.map(f => f.code)), at = new Date().toISOString(), bans = new Set(d.bans.map(b => b.k));
+  d.firms.push(...out.firms.filter(f => !have.has(f.code)));
+  d.bans.push(...out.bans.filter(b => !bans.has(b.k)));
+  for (const kind of ["visits", "plan", "log"]) d[kind] = { ...out[kind], ...d[kind] };
+  for (const [k, v] of Object.entries(out.added)) d.added[k] = { ...v, at };
+}
+// Kaydedilen dosyayı ekrana hemen yansıtır (bütün sayfayı yeniden yüklemeden)
+async function showDoc(o, d) {
+  const ds = makeDs(o, { ...d, recs: recsFromJson(d.firms) });
+  await prepare(ds);
+  DS[o] = ds; syncAll();
+}
+async function deleteFirms(rs) {
+  if (!rs.length) return;
+  if (!canSave()) { toast("Silmek için bu cihazda Kayıt ayarları bölümüne GitHub anahtarını girin."); return; }
+  const os = OWNERS.filter(o => rs.some(r => r.owner === o));
+  if (os.some(o => readLs(draftKey(o)).uploadedAt)) { toast("Bu cihazda henüz kaydedilmemiş bir liste var. Sayfayı yenileyip kaydedilmesini bekleyin."); return; }
+  const one = rs.length === 1 ? rs[0] : null;
+  if (!(await ask(one ? "Firma silinsin mi?" : `${rs.length} firma silinsin mi?`, `${one ? `${one.code} - ${one.name} (${first(one.owner)})` : os.map(o => `${first(o)}: ${rs.filter(r => r.owner === o).length} firma`).join("\n")}\n\n${one ? "Firmanın" : "Bu firmaların"} ziyaret geçmişi, notları ve planları da iki kullanıcı için silinir ve raporlardan çıkar.\n\nYükleyeceğiniz sonraki listede yine varsa tekrar haritaya gelir.`, "Sil"))) return;
+  $("listModal").classList.remove("open"); closeFirm(); if (map) map.closePopup();
+  busy++;
+  const gone = {}, what = one ? `${one.name} silindi.` : `${rs.length} firma silindi.`;
+  let err = "";
+  toast("Siliniyor...", false);
+  try {
+    for (const o of os) {
+      const ds = DS[o], codes = new Set(rs.filter(r => r.owner === o).map(r => r.code)), all = ds.records.every(r => codes.has(r.code));
+      if (hasPending(ds)) await pushPending(ds);
+      const d = await saveDoc(o, d => { gone[o] = takeOut(d, codes, all); }, `Firma silme: ${o} (${codes.size} firma)`);
+      runId++; await showDoc(o, d);
+    }
+  } catch (e) { err = e.message; }
+  finally { busy--; }
+  renderBanList(); refreshAll();
+  const ids = route.ids.filter(byId);
+  if (ids.length !== route.ids.length) { route.ids = ids; saveRoute(); }
+  if (err) { say("⚠ Silme tamamlanamadı: " + err, true); return; }
+  say(what);
+  toastUndo(what, async () => {
+    toast("Geri getiriliyor...");
+    try { for (const o of Object.keys(gone)) { const d = await saveDoc(o, d => putBack(d, gone[o]), `Silinen firmalar geri alındı: ${o}`); runId++; await showDoc(o, d); } renderBanList(); refreshAll(); say("✔ Silinen firmalar geri geldi.", true); }
+    catch (e) { say("⚠ Geri getirilemedi: " + e.message, true); }
+  });
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 15000);
+}
+
+/* ================== YÜKLEME SONUCU ================== */
+// Banlı firma yeni adresle gelirse ban düşer ve firma haritaya döner; adresi aynıysa (adı farklı yazılsa da) banlı kalır
+function fixBans(bans, recs) {
+  const by = new Map(recs.map(r => [r.code, r])), have = new Set(recs.map(idKey)), out = [], back = [];
+  for (const b of bans) {
+    const r = by.get(b.code);
+    if (!r || have.has(b.k)) out.push(b);
+    else if (normText(r.address) === normText(b.address)) out.push({ ...b, k: idKey(r), name: r.name, address: r.address });
+    else back.push(b.code);
+  }
+  return { bans: out, back };
+}
+function uploadInfo(rows, old, merge) {
+  const prev = new Map(old.recs.map(r => [r.code, r])), codes = new Set(rows.map(r => r.code)), x = { total: codes.size, add: 0, addr: 0, visit: 0, gone: 0, back: [] };
+  for (const r of new Map(rows.map(r => [r.code, r])).values()) {
+    const p = prev.get(r.code);
+    if (!p) { x.add++; continue; }
+    if (normText(p.address) !== normText(r.address)) x.addr++;
+    if (!sameVisit(p.lastVisit, r.lastVisit)) x.visit++;
+  }
+  x.gone = old.recs.filter(r => !codes.has(r.code) && !(old.added[r.code] && !old.added[r.code].del)).length;
+  x.merge = merge;
+  return x;
+}
+function uploadHtml(o, x) {
+  const ds = DS[o], g = c => ds.groups.find(g => g.companies.some(r => r.code === c)), row = (n, t, cls = "") => (n ? `<div class="ur ${cls}"><b>${n}</b><span>${t}</span></div>` : "");
+  const bad = ds.groups.filter(g => g.status === "fail").reduce((s, g) => s + liveOf(g).length, 0), out = ds.groups.filter(g => g.status === "out").reduce((s, g) => s + liveOf(g).length, 0);
+  const back = x.back.map(c => { const q = g(c), r = q && q.companies.find(r => r.code === c); return r ? `<li>${esc(r.code)} - ${esc(r.name)}<small>${q.coords ? "yeni yeri bulundu" : q.status === "out" ? "yeni adresi İstanbul dışında" : "yeni adresi bulunamadı, denizde duruyor"}</small></li>` : ""; });
+  return `<h4><span class="own">${esc(userOf(o).letter)}</span>${esc(first(o))} · dosyada ${x.total} firma</h4>${row(x.add, "yeni firma eklendi")}${row(x.addr, "firmanın adresi değişti")}${row(x.visit, "firmanın ziyaret tarihi değişti")}${row(x.gone, x.merge ? "firma dosyada yoktu, haritada duruyor" : "firma yeni listede yok, haritadan çıktı")}${x.add || x.addr || x.visit || x.gone ? "" : `<p class="hint">Önceki listeyle aynı, değişiklik yok.</p>`}
+    ${back.length ? `<div class="uback"><b>Banlıydı, yeni adresiyle haritaya döndü (${back.length})</b><ul>${back.slice(0, 8).join("")}</ul>${back.length > 8 ? `<small>ve ${back.length - 8} firma daha</small>` : ""}</div>` : ""}${row(bad, "firmanın adresi bulunamadı, denizde siyah pinle duruyor", "bad")}${row(out, "firma İstanbul dışında, ayrı ekranda")}`;
+}
 
 /* ================== SABAH BİLDİRİMİ ================== */
 // Telefon abone olur (Firebase'e yazılır); her sabah 08.50'de GitHub'daki zamanlanmış görev o günkü planları gönderir.
@@ -2444,7 +2568,7 @@ function visitButtons(c) {
 const listNote = c => c.listNote || null;
 function lastNote(c) {
   const x = logOf(c).find(x => x.n) || listNote(c), p = planOf(c);
-  return (x ? `<div class="pn">“${esc(x.n.length > 90 ? x.n.slice(0, 90) + "…" : x.n)}” <small>${esc(OWNERS.includes(x.by) ? first(x.by) : x.by || "")} · ${esc(x.d || "")}</small></div>` : "") + (p ? `<div class="pn${isDue(c) ? " due" : ""}">Sonraki ziyaret: <b>${esc(p.d)}</b>${p.n ? " · " + esc(p.n) : ""}</div>` : "");
+  return (x ? `<div class="pn">“${esc(x.n.length > 90 ? x.n.slice(0, 90) + "…" : x.n)}” <small>${esc(OWNERS.includes(x.by) ? first(x.by) : x.by || "")} · ${esc(x.d || "")}</small></div>` : "") + (p ? `<div class="pn${isDue(c) ? " due" : ""}">Sonraki ziyaret: <b>${esc(p.d)}${timeOf(c) ? " · saat " + timeOf(c) : ""}</b>${p.n ? " · " + esc(p.n) : ""}</div>` : "");
 }
 function popupHtml(g, m, at) {
   const bad = !g.coords;
@@ -2523,6 +2647,7 @@ function renderMarkers(fit = true) {
     at.get(k).push(g);
   }
   show.sort((a, b) => xy(b[0]).lat - xy(a[0]).lat);   // güneydeki pin öndedir
+  show.sort((a, b) => a[1].some(todayTime) - b[1].some(todayTime));   // saati yazan pin öndedir
   const focus = sheetTab === "route" && route.ids.length > 0;
   if (focus) show.sort((a, b) => route.ids.includes(a[0].id) - route.ids.includes(b[0].id));
   for (const [g, m] of show) {
@@ -2533,7 +2658,7 @@ function renderMarkers(fit = true) {
     const ring = n < 2 ? 0 : (pinSize() + 2) / Math.sin(Math.PI / n), ang = Math.PI + 2 * Math.PI * i / n;
     const dx = Math.round(ring * Math.cos(ang)), dy = Math.round(ring * Math.sin(ang));
     const marker = new LetterPin([xy(g).lat, xy(g).lng], {
-      due: m.some(isDue), gid: g.id, fade: focus && !route.ids.includes(g.id),
+      due: m.some(isDue), time: m.map(todayTime).filter(Boolean).sort()[0] || "", gid: g.id, fade: focus && !route.ids.includes(g.id),
       radius: r, dx, dy, letter: userOf(g.owner).letter, count: m.length, fillColor: bad ? "#000" : b.color,
       mark: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : "", color: approx ? "#202124" : "#fff", weight: approx ? 1.5 : 1.8, dash: approx
     });
@@ -2685,6 +2810,7 @@ async function openUser(rawQuery, quiet) {
     if (!t.uploadedAt) return;
     if (t.uploadedAt <= docs[i].uploadedAt) { dropDraft(o); return; }   // daha yeni liste kaydedilmiş
     docs[i] = { ...docs[i], uploadedAt: t.uploadedAt, recs: recsFromJson(t.firms || []), bad: false };
+    docs[i].bans = fixBans(docs[i].bans, docs[i].recs).bans;
     drafts.push(o);
   });
   const next = {};
@@ -2698,8 +2824,7 @@ async function openUser(rawQuery, quiet) {
   let msg = badOnes.length ? `⚠ Veri okunamadı: ${badOnes.map(first).join(", ")}. İnternet bağlantısını kontrol edip yenileyin.` : records.length ? "Hazır." : "Kayıtlı veri yok. Aşağıdan veri yükleyin.";
   if (drafts.length) {
     msg = `⚠ ${drafts.map(first).join(" ve ")} listesi yalnızca bu cihazda duruyor, telefonda ve diğer cihazlarda görünmez. Kayıt ayarları bölümüne GitHub anahtarını girin.`;
-    if (canSave() && await ask("Bekleyen liste kaydedilsin mi?", `Bu cihazda bekleyen liste var: ${drafts.map(first).join(", ")}. Kaydedince tüm cihazlarda görünür.`, "Kaydet")) {
-      if (id !== runId) return;
+    if (canSave()) {
       msg = "";
       for (const o of drafts) { msg += `${first(o)}:` + await trySave(() => saveUpload(DS[o]), " ✔ kaydedildi, diğer cihazlarda yaklaşık 1 dakika içinde görünür. "); if (id !== runId) return; }
     }
@@ -2746,26 +2871,19 @@ async function adminProcess() {
   skippedLines = p.skipped;
   const owners = OWNERS.filter(o => p.by[o].length);
   renderIssues();
-  if (!owners.length) { say("İşlenecek geçerli satır bulunamadı." + (p.skipped.length ? " Atlanan satırların nedeni aşağıdaki uyarılarda." : "")); return; }
+  if (!owners.length) { say("İşlenecek geçerli satır bulunamadı." + (p.skipped.length ? " Atlanan satırların nedeni menünün altındaki uyarılarda." : ""), true); return; }
   say("Mevcut kayıtlar okunuyor...");
   const start = runId, merge = $("mergeMode").checked;
   let old;
   try { old = Object.fromEntries(await Promise.all(owners.map(async o => [o, await loadDoc(o, true)]))); }
-  catch (e) { say("⚠ Mevcut kayıtlar okunamadı, yükleme yapılmadı: " + e.message); return; }
+  catch (e) { say("⚠ Mevcut kayıtlar okunamadı, yükleme yapılmadı: " + e.message, true); return; }
   if (start !== runId) return;
   const unread = owners.filter(o => old[o].bad);
-  if (unread.length && canSave()) { say(`⚠ Mevcut kayıtlar okunamadı (${unread.map(first).join(", ")}), yükleme yapılmadı. Tekrar deneyin.`); return; }
+  if (unread.length && canSave()) { say(`⚠ Mevcut kayıtlar okunamadı (${unread.map(first).join(", ")}), yükleme yapılmadı. Tekrar deneyin.`, true); return; }
 
-  // Önceki yüklemeye göre fark özeti
-  const info = {};
-  for (const o of owners) {
-    const prev = new Map(old[o].recs.map(r => [r.code, r])), codes = new Set(p.by[o].map(r => r.code));
-    let nNew = 0, nChg = 0;
-    for (const r of p.by[o]) { const x = prev.get(r.code); if (!x) nNew++; else if (!sameVisit(x.lastVisit, r.lastVisit)) nChg++; }
-    const nGone = merge ? 0 : old[o].recs.filter(x => !codes.has(x.code) && !(old[o].added[x.code] && !old[o].added[x.code].del)).length;
-    info[o] = `${first(o)}: ${p.by[o].length} firma (${nNew} yeni, ${nChg} ziyaret tarihi değişen${nGone ? `, ${nGone} listeden çıkan` : ""})`;
-  }
-  if (!(await ask("Liste yüklensin mi?", `${owners.map(o => info[o]).join("\n")}${p.badCodes ? `\n\n⚠ DİKKAT: ${p.badCodes} firma yüklenmeyecek, çünkü kodu yalnızca rakamlardan oluşmuyor.` : ""}${p.skipped.length ? `\n${p.skipped.length} satırda uyarı var, ilk uyarı: ${p.skipped[0]}. Tamamı menünün altında.` : ""}\n\n${merge ? "Mevcut listeye eklenecek." : "Yukarıdaki kullanıcıların mevcut listesi tamamen bu veriyle değişecek."}`, "Yükle"))) { say("Yükleme iptal edildi."); return; }
+  // Önceki yüklemeye göre fark; onay sorulmaz, sonuç yükleme bitince bilgi penceresinde gösterilir
+  const info = Object.fromEntries(owners.map(o => [o, uploadInfo(p.by[o], old[o], merge)]));
+  drawer(false);
 
   const id = ++runId, now = new Date().toISOString(), next = {};
   for (const o of owners) {
@@ -2773,26 +2891,34 @@ async function adminProcess() {
     if (merge) { const m = new Map(old[o].recs.map(r => [r.code, r])); for (const r of rows) m.set(r.code, r); rows = [...m.values()]; }
     applyKnownCoords(rows, [...OWNERS.filter(x => x !== o && DS[x]).flatMap(x => DS[x].records), ...old[o].recs]);
     // yeni veri = yeni sürüm: işaretler sıfırlanır, banlar ve adres düzeltmeleri korunur
-    const ds = next[o] = makeDs(o, { ...old[o], recs: rows, uploadedAt: now });
+    const fb = fixBans(old[o].bans, rows), codes = new Set(p.by[o].map(r => r.code));
+    info[o].back = fb.back.filter(c => codes.has(c));
+    const ds = next[o] = makeDs(o, { ...old[o], bans: fb.bans, recs: rows, uploadedAt: now });
     for (const r of rows) if (r.fromFile) ds.fixes[parseAddress(r.address).key] = { lat: r.lat, lng: r.lng, by: "dosya", at: now };
     await prepare(ds);
   }
   if (id !== runId) return;
   Object.assign(DS, next);
+  for (const o of owners) keepDraft(DS[o]);   // konumlar aranırken sayfa kapanırsa liste kaybolmasın
   syncAll(); renderBanList(); renderAll();
+  toast("Liste yükleniyor, konumlar bulunuyor...");
   const out = [];
   for (const o of owners) {
     if (!(await processGroups(DS[o].groups, id, first(o)))) return;
     renderAll(false);
     say(`${first(o)}: GitHub'a kaydediliyor...`);
     keepDraft(DS[o]);
-    out.push(info[o] + await trySave(() => saveUpload(DS[o]), " ✔ kaydedildi"));
+    out.push(`${first(o)}: ${info[o].total} firma` + await trySave(() => saveUpload(DS[o]), " ✔ kaydedildi"));
     if (id !== runId) return;
   }
   renderBanList(); renderAll(false);
   const wait = owners.some(o => readLs(draftKey(o)).uploadedAt);
   say(out.join(" · ") + (wait ? "" : " — diğer cihazlarda yaklaşık 1 dakika içinde görünür."));
-  if (wait) toast("⚠ Liste yalnızca bu cihazda duruyor. Telefonda da görünmesi için Kayıt ayarları bölümüne GitHub anahtarını girin.");
+  hideToast();
+  const warn = (wait ? `<p class="uw">⚠ Liste yalnızca bu cihazda duruyor. Diğer cihazlarda da görünmesi için Kayıt ayarları bölümüne GitHub anahtarını girin.</p>` : "") +
+    (p.badCodes ? `<p class="uw">⚠ ${p.badCodes} firma yüklenmedi, çünkü kodu yalnızca rakamlardan oluşmuyor.</p>` : "") +
+    (p.skipped.length ? `<p class="uw">${p.skipped.length} satırda uyarı var. İlki: ${esc(p.skipped[0])}. Tamamı menünün altında.</p>` : "");
+  tell(wait ? "Liste bu cihaza yüklendi" : "Liste yüklendi", warn + owners.map(o => uploadHtml(o, info[o])).join(""));
 }
 
 async function retryFailed() {
@@ -2855,53 +2981,6 @@ function startFix(id) {
   toast(`"${c.name}" firmasının doğru yerine haritada dokunun.`, true);
 }
 
-/* ================== ADRES TEST ARACI ================== */
-async function diagAddress(raw) {
-  const p = parseAddress(raw), out = [];
-  out.push("AYRIŞTIRMA: " + (p.ok ? JSON.stringify({ ilçe: DIST[p.district], cadde: p.streetOrigArr.join(" "), tür: p.typeCanon || "-", kapı: p.doorNum || "-", mahalle: (p.neighO || []).join(" ") || "-", bölgeModu: !!p.areaOnly }) : p.reason));
-  if (!p.ok) return out.join("\n");
-  const q0 = p.areaOnly ? p.streetOrigArr.join(" ") : variants(p)[0];
-  const judge = c => { const why = []; const r = p.areaOnly ? verifyArea(p, c, why) : verify(p, c, why); return r ? `KABUL → ${r.quality}` : `RED → ${why[0] || "?"}`; };
-  const section = async (title, q, run) => {
-    out.push(`\n== ${title}\n   sorgu: ${q}`);
-    try { const rows = await run(); out.push(...(rows.length ? rows.map(r => "   • " + r) : ["   (sonuç yok)"])); }
-    catch (e) { out.push("   HATA: " + e.message); }
-  };
-  const qa = p.areaOnly ? `${q0} ${DIST[p.district]} ${provOf(p.district)}` : qText(p, q0);
-  const qo = p.areaOnly ? qa : qText(p, q0, false);
-  await section("ArcGIS", qa, async () => {
-    const r = await svcFetch("arc", "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=8&countryCode=TUR&outFields=*&searchExtent=" + encodeURIComponent("27.95,40.7,29.95,41.6") + "&singleLine=" + encodeURIComponent(qa));
-    return ((await r.json()).candidates || []).map(c => {
-      const a = c.attributes || {}, label = c.address || a.Match_addr || "";
-      const v = c.location ? judge({ lat: c.location.y, lng: c.location.x, label, name: a.PlaceName || label.split(",")[0],
-        road: [a.StName, a.StType, label.split(",")[0]].filter(Boolean).join(" "), rname: [a.StName, a.StType].filter(Boolean).join(" "), house: a.AddNum,
-        point: ["PointAddress", "StreetAddress", "StreetAddressExt"].includes(a.Addr_type), extra: [a.Neighborhood, a.City, a.Subregion, a.District, a.Region].filter(Boolean).join(" ") }) : "konum yok";
-      return `${a.Addr_type} | ${label} | ad=${a.StName || "-"} ${a.StType || ""} no=${a.AddNum || "-"} | ${[a.Neighborhood, a.City, a.Subregion].filter(Boolean).join("/")} → ${v}`;
-    });
-  });
-  await section("Nominatim (kapı no'suz)", qo, async () => {
-    await slot("nom");
-    const r = await svcFetch("nom", "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&dedupe=0&addressdetails=1&accept-language=tr&countrycodes=tr&bounded=1&viewbox=" + encodeURIComponent("27.95,41.6,29.95,40.7") + "&q=" + encodeURIComponent(qo));
-    return (await r.json()).map(it => {
-      const a = it.address || {}, label = it.display_name || "";
-      const v = judge({ lat: Number(it.lat), lng: Number(it.lon), label, name: it.name || label.split(",")[0], road: a.road || a.pedestrian || "", rname: a.road || "", house: a.house_number, point: !!a.house_number, extra: Object.values(a).join(" ") });
-      return `${it.category || it.class}/${it.type} | ${label} | yol=${a.road || "-"} no=${a.house_number || "-"} → ${v}`;
-    });
-  });
-  await section("Photon", qo, async () => {
-    await slot("pho");
-    const r = await svcFetch("pho", "https://photon.komoot.io/api/?limit=8&lat=41.0082&lon=28.9784&bbox=27.95,40.7,29.95,41.6&q=" + encodeURIComponent(qo));
-    return ((await r.json()).features || []).map(f => {
-      const a = f.properties || {}, [lng, lat] = (f.geometry && f.geometry.coordinates) || [];
-      const road = a.street || (a.osm_key === "highway" ? a.name : "");
-      const label = [a.housenumber, road || a.name, a.district, a.city, a.state].filter(Boolean).join(", ");
-      const v = judge({ lat, lng, label, name: a.name || "", road, rname: road, house: a.housenumber, point: !!a.housenumber, extra: Object.values(a).join(" ") });
-      return `${a.osm_key}/${a.osm_value} | ${label} | yol=${road || "-"} no=${a.housenumber || "-"} → ${v}`;
-    });
-  });
-  return out.join("\n");
-}
-
 
 /* ================== OLAYLAR ================== */
 document.addEventListener("click", e => { const b = e.target.closest(".fixbtn"); if (b) { e.preventDefault(); startFix(b.dataset.key); } });
@@ -2912,12 +2991,6 @@ $("askOk").addEventListener("click", () => askDone && askDone(true));
 $("askNo").addEventListener("click", () => askDone && askDone(false));
 $("askModal").addEventListener("click", e => { if (e.target === $("askModal") && askDone) askDone(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && askDone) askDone(false); });
-$("diagBtn").addEventListener("click", async () => {
-  const v = $("diagInput").value.trim();
-  if (!v) return;
-  $("diagOut").textContent = "Sorgulanıyor...";
-  try { $("diagOut").textContent = await diagAddress(v); } catch (e) { $("diagOut").textContent = "Hata: " + e.message; }
-});
 $("clearCacheBtn").addEventListener("click", () => { geoCache = {}; try { localStorage.removeItem(CACHE_KEY); } catch {} say("Önbellek temizlendi."); });
 $("bucketChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) pickBucket(b.dataset.b); });
 const drawer = on => { $("sidebar").classList.toggle("open", on); document.body.classList.toggle("drawer", on); };
@@ -3047,7 +3120,7 @@ $("firmModal").addEventListener("click", e => {
   if (e.target === $("firmModal")) { if (firmMode === "hist") closeFirm(); return; }   // yazılan not yanlışlıkla kaybolmasın
   const b = e.target.closest("button"), r = recByUid(firmUid);
   if (!b) return;
-  const d = b.dataset, next = () => fromIso($("fNext").value);
+  const d = b.dataset, next = () => fromIso($("fNext").value), time = () => ($("fHour").value ? `${$("fHour").value}.${$("fMin").value}` : "");
   if (d.q) { $("fNext").value = plusDays(+d.q); return; }
   if (d.del) { const uid = firmUid; ask("Kayıt silinsin mi?", "Bu ziyaret veya not kaydı silinecek.", "Sil").then(y => { if (!y) return; const p = removeLog(uid, d.del); renderFirm(); if (p) p.then(() => firmMode === "hist" && renderFirm()); }); return; }
   if (d.f === "add") submitAdd();
@@ -3057,15 +3130,24 @@ $("firmModal").addEventListener("click", e => {
   else if (d.f === "save") {
     const day = fromIso($("fDate").value), dd = parseDate(day);
     if (!dd || dd > day0()) { toast("Ziyaret tarihi bugün veya daha önce olmalı."); return; }
-    const uid = firmUid, v = { d: day, n: $("fNote").value, next: next(), nn: $("fNextNote").value };
+    const uid = firmUid, v = { d: day, n: $("fNote").value, next: next(), nn: $("fNextNote").value, nt: time() };
+    if (v.nt && !v.next) { toast("Randevu saati için sonraki ziyaret tarihini de seçin."); return; }
     closeFirm(); saveVisit(uid, v);
   } else if (d.f === "plan" || d.f === "noplan") {
     const dt = d.f === "plan" ? next() : "";
     if (d.f === "plan" && !dt) { toast("Önce bir tarih seçin."); return; }
-    const note = $("fNextNote").value.trim();
-    closeFirm(); commitKv(DS[r.owner], [["plan", r.code, { d: dt, n: dt ? note : "" }]], dt ? `${r.name}: sonraki ziyaret ${dt}` : "Plan kaldırıldı");
-  } else if (d.f === "delfirm") ask("Firma silinsin mi?", `${r.name} listeden silinecek.`, "Sil").then(y => { if (!y) return; closeFirm(); map.closePopup(); commitKv(DS[r.owner], [["added", r.code, { ...DS[r.owner].kv.added[r.code], del: true }]], `${r.name} silindi`); });
+    const note = $("fNextNote").value.trim(), t = dt ? time() : "";
+    closeFirm(); commitKv(DS[r.owner], [["plan", r.code, { d: dt, n: dt ? note : "", t }]], dt ? `${r.name}: sonraki ziyaret ${dt}${t ? " saat " + t : ""}` : "Plan kaldırıldı");
+  } else if (d.f === "delfirm" && !isAdded(r)) deleteFirms([r]);
+  else if (d.f === "delfirm") ask("Firma silinsin mi?", `${r.name} listeden silinecek.`, "Sil").then(y => { if (!y) return; closeFirm(); map.closePopup(); commitKv(DS[r.owner], [["added", r.code, { ...DS[r.owner].kv.added[r.code], del: true }]], `${r.name} silindi`); });
 });
+$("listBtn").addEventListener("click", openList);
+$("listClose").addEventListener("click", () => $("listModal").classList.remove("open"));
+$("listSearch").addEventListener("input", renderList);
+$("listAll").addEventListener("change", e => { for (const r of listRows()) if (e.target.checked) picked.add(r.uid); else picked.delete(r.uid); renderList(); });
+$("listDel").addEventListener("click", () => deleteFirms(records.filter(r => picked.has(r.uid))));
+$("listModal").addEventListener("click", e => { if (e.target === $("listModal")) $("listModal").classList.remove("open"); const b = e.target.closest("[data-lo]"); if (b) { listOwner = b.dataset.lo; picked = new Set(); renderList(); } });
+$("listBody").addEventListener("change", e => { const u = e.target.dataset.pick; if (!u) return; if (e.target.checked) picked.add(u); else picked.delete(u); renderList(); });
 $("outBtn").addEventListener("click", () => openOut());
 $("outClose").addEventListener("click", () => $("outModal").classList.remove("open"));
 $("outSearch").addEventListener("input", renderOut);

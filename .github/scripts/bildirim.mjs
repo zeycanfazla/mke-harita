@@ -23,10 +23,10 @@ export function message(doc, pend, today) {
   for (const [code, p] of Object.entries(plan)) {
     const f = firms.get(code), d = num(p.d);
     if (!f || !d || banned.has(code)) continue;
-    if (d === t) due.push(f.name + (p.n ? ` (${p.n})` : "")); else if (d < t) late++;
+    if (d === t) due.push({ at: p.t || "", s: (p.t ? p.t + " " : "") + f.name + (p.n ? ` (${p.n})` : "") }); else if (d < t) late++;
   }
   if (!due.length) return null;
-  const list = due.slice(0, 5).map(x => "• " + (x.length > 90 ? x.slice(0, 89) + "…" : x)).join("\n");
+  const list = due.sort((a, b) => (a.at || "99").localeCompare(b.at || "99")).slice(0, 5).map(x => x.s).map(x => "• " + (x.length > 90 ? x.slice(0, 89) + "…" : x)).join("\n");
   return { title: due.length === 1 ? "Bugün 1 planlı ziyaretiniz var" : `Bugün ${due.length} planlı ziyaretiniz var`, body: list + (due.length > 5 ? `\n+${due.length - 5} firma daha` : "") + (late ? `\nAyrıca günü geçmiş ${late} plan var.` : "") };
 }
 
