@@ -243,7 +243,7 @@ const USERS = [
 ];
 const CACHE_KEY = "ist_geo_cache_v5";
 const BUCKETS = {
-  NEVER:   { label: "Hiç",       color: "#795548", prio: 5 },
+  NEVER:   { label: "Hiç",       color: "#f2b600", prio: 5 },
   OVER_90: { label: "90+ Gün",   color: "#d93025", prio: 4 },
   "61_90": { label: "61-90 Gün", color: "#e37400", prio: 3 },
   "31_60": { label: "31-60 Gün", color: "#1a73e8", prio: 2 },
@@ -995,12 +995,15 @@ function initMap() {
       c.quadraticCurveTo(x + r * 0.42, cy + r * 1.02, x, y);
       c.quadraticCurveTo(x - r * 0.42, cy + r * 1.02, x + r * Math.cos(Math.PI * 0.86), cy + r * Math.sin(Math.PI * 0.86));
       c.closePath();
+      c.lineJoin = "round";
+      if (o.mark) { c.lineWidth = 9; c.strokeStyle = o.mark; c.stroke(); }   // işaret halkası beyaz çizginin dışında: aynı renkli pinde de seçilir
       c.fillStyle = o.fillColor; c.fill();
       if (o.dash) c.setLineDash([3, 2.5]);
       c.lineWidth = o.weight; c.strokeStyle = o.color; c.lineJoin = "round"; c.stroke();
       c.setLineDash([]);
       c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
       c.font = `700 ${Math.round(r * 1.2)}px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif`;
+      if (o.fillColor === BUCKETS.NEVER.color) { c.lineWidth = r * 0.24; c.strokeStyle = "#8a6100"; c.strokeText(o.letter, x, cy + r * 0.43); }   // sarıda beyaz harf okunsun
       c.fillText(o.letter, x, cy + r * 0.43);
       if (o.count > 1) {
         const bx = x + r * 0.85, by = cy - r * 0.75, br = Math.max(6, r * 0.55);
@@ -1429,7 +1432,7 @@ function popupHtml(g, m, at) {
   const rows = m.map(c => {
     const b = BUCKETS[c.bucketKey] || BUCKETS.NEVER, mk = markOf(c);
     return `<div class="pc">
-      <span class="badge" style="background:${b.color}">${b.label}</span><strong>${esc(c.code)} - ${esc(c.name)}</strong>
+      <span class="badge" style="background:${b.color}${b === BUCKETS.NEVER ? ";color:#3c2f00" : ""}">${b.label}</span><strong>${esc(c.code)} - ${esc(c.name)}</strong>
       <div style="font-size:12px;color:#334155;margin-top:3px">${esc(c.address)}</div>
       <div style="font-size:11px;color:#64748b;margin-top:2px">Son Ziyaret: ${esc(c.lastVisit || "-")}${c.days !== null ? ` (${c.days} gün önce)` : ""}</div>
       <div class="pact"><span class="small" style="margin:0">İşaretle:</span>
@@ -1498,7 +1501,7 @@ function renderMarkers(fit = true) {
     const dx = Math.round(ring * Math.cos(ang)), dy = Math.round(ring * Math.sin(ang));
     const marker = new LetterPin([xy(g).lat, xy(g).lng], {
       radius: r, dx, dy, letter: userOf(g.owner).letter, count: m.length, fillColor: bad ? "#000" : b.color,
-      color: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : approx ? "#202124" : "#fff", weight: marked ? 3.5 : approx ? 1.5 : 1.8, dash: approx
+      mark: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : "", color: approx ? "#202124" : "#fff", weight: approx ? 1.5 : 1.8, dash: approx
     });
     marker.on("click", () => openPopup(marker, g, m, failed.get(g)));
     marker.addTo(layer);
