@@ -1976,7 +1976,7 @@ const savePlans = () => lsSet(plansLs(), JSON.stringify({ list: plans }));
 function closePlan(i) {
   const p = getPlans()[i];
   if (!p) return;
-  const old = sameSet(p.ids, route.ids) ? { ids: route.ids.slice(), day: route.day } : null, name = p.own ? "Kendi rotam" : `Öneri ${p.no}`;
+  const old = sameSet(p.ids, route.ids) ? { ids: route.ids.slice(), day: route.day } : null, name = p.own ? "Kendi rotam" : "Öneri";
   p.off = true; savePlans();
   if (old) { route.ids = []; saveRoute(); } else renderSheet();
   toastUndo(`${name} kapatıldı.`, () => {
@@ -2119,7 +2119,7 @@ async function buildSuggestion(dice) {
     keepPlan({ no: Math.max(0, ...past.map(p => p.no || 0)) + 1, ids: pick.map(g => g.id), area, base: base ? base.id : "" });
     route.ids = pick.map(g => g.id); route.day = trDate(new Date());
     saveRoute(); fitRoute();
-    toast(pick.length < n ? `${ws.length ? `"${area}"${near ? " çevresinde" : " bölgesinde"}` : "Şu an"} önerilebilecek ${pick.length} firma bulundu.` : `Öneri ${plans[plans.length - 1].no} hazır${base ? `: ${nameOf(base)} çevresi` : area ? `: ${area}${near ? " çevresi" : ""}` : here ? "" : ". Konumunuz bilinmediği için haritanın ortası baz alındı"}.`);
+    toast(pick.length < n ? `${ws.length ? `"${area}"${near ? " çevresinde" : " bölgesinde"}` : "Şu an"} önerilebilecek ${pick.length} firma bulundu.` : `Öneri hazır${base ? `: ${nameOf(base)} çevresi` : area ? `: ${area}${near ? " çevresi" : ""}` : here ? "" : ". Konumunuz bilinmediği için haritanın ortası baz alındı"}.`);
   } finally { sugBusy = false; renderSheet(); }
 }
 function suggestHtml() {
@@ -2127,7 +2127,7 @@ function suggestHtml() {
   const bg = byId(sugBase);
   return (bg ? `<div class="area base">${TARGET}<span><small>Bu firmaya göre öneriliyor</small><b>${esc(nameOf(bg))}</b></span><button type="button" class="ico" data-basex="1" aria-label="Firma seçimini kaldır">✕</button></div>` : `<div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sugArea" type="text" autocomplete="off" placeholder="Bölge veya firma (isteğe bağlı)" aria-label="İlçe, mahalle, sokak, plaza veya firma adı" value="${esc(sugArea)}"><button type="button" class="ico" data-areax="1" aria-label="Bölgeyi temizle"${sugArea ? "" : ' style="visibility:hidden"'}>✕</button></div><div id="sugList"></div>`) + `
     <div class="sug"><button type="button" data-suggest="1"${sugBusy ? " disabled" : ""}>${sugBusy ? "Hazırlanıyor..." : "Bugün nereye gideyim?"}</button><button type="button" class="dice" data-dice="1" title="Başka bir rota öner" aria-label="Başka bir rota öner"${sugBusy ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.5"/><circle cx="15.3" cy="8.7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.7" cy="15.3" r="1.5"/><circle cx="15.3" cy="15.3" r="1.5"/></g></svg></button><div class="step"><button type="button" data-sn="-1" aria-label="Bir durak azalt"${sugN <= 1 ? " disabled" : ""}>−</button><b>${sugN} durak</b><button type="button" data-sn="1" aria-label="Bir durak artır"${sugN >= ROUTE_MAX ? " disabled" : ""}>+</button></div></div>
-    ${ps.some(p => !p.off) ? `<div class="plans" aria-label="Son öneriler">${ps.map((p, i) => { if (p.off) return ""; const on = sameSet(p.ids, route.ids); return `<div class="plan${on ? " on" : ""}"><button type="button" data-plan="${i}" aria-pressed="${on}"><b>${p.own ? "Kendi rotam" : "Öneri " + p.no}</b><small>${p.ids.length} durak${p.area ? " · " + esc(p.area) : ""}</small>${p.base && byId(p.base) ? `<small>◎ ${esc(nameOf(byId(p.base)))}</small>` : ""}${line(p) && line(p) !== p.area ? `<small>${esc(line(p))}</small>` : ""}<small>${esc(p.ids.map(byId).filter(Boolean).map(g => (g.companies.find(c => !c.banned) || g.companies[0]).name).join(", "))}</small></button><button type="button" class="px" data-planx="${i}" aria-label="${p.own ? "Kendi rotam" : "Öneri " + p.no} kartını kapat">✕</button></div>`; }).join("")}</div>` : ""}`;
+    ${ps.some(p => !p.off) ? `<div class="plans" aria-label="Son öneriler">${ps.map((p, i) => { if (p.off) return ""; const on = sameSet(p.ids, route.ids); return `<div class="plan${on ? " on" : ""}"><button type="button" data-plan="${i}" aria-pressed="${on}"><b>${p.own ? "Kendi rotam" : "Öneri"}</b><small>${p.ids.length} durak${p.area ? " · " + esc(p.area) : ""}</small>${p.base && byId(p.base) ? `<small>◎ ${esc(nameOf(byId(p.base)))}</small>` : ""}${line(p) && line(p) !== p.area ? `<small>${esc(line(p))}</small>` : ""}<small>${esc(p.ids.map(byId).filter(Boolean).map(g => (g.companies.find(c => !c.banned) || g.companies[0]).name).join(", "))}</small></button><button type="button" class="px" data-planx="${i}" aria-label="${p.own ? "Kendi rotam" : "Öneri"} kartını kapat">✕</button></div>`; }).join("")}</div>` : ""}`;
 }
 function clearRoute() {
   const old = { ids: route.ids.slice(), day: route.day };
