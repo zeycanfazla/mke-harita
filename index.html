@@ -153,7 +153,7 @@ input[type=checkbox]{accent-color:#a95dcb}
 #mapBtns button{position:relative;width:42px;height:42px;margin:0;padding:0;border-radius:50%;background:#fff;color:#a95dcb;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(60,64,67,.4)}
 #mapBtns button:hover{background:#f8f0fb}
 #mapBtns svg{width:22px;height:22px}
-#routeCount{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#a95dcb;color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 4px}
+#routeCount,#planCount{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#a95dcb;color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 4px}
 #sheet{display:none;position:fixed;right:64px;bottom:20px;width:350px;max-height:min(560px,calc(100vh - 110px));z-index:900;background:#fff;border-radius:16px;box-shadow:0 2px 6px 2px rgba(60,64,67,.18),0 1px 2px rgba(60,64,67,.3);flex-direction:column;overflow:hidden}
 #sheet.open{display:flex}
 .shead{display:flex;gap:6px;padding:10px 10px 8px;border-bottom:1px solid #ececf0;align-items:center}
@@ -195,6 +195,14 @@ input[type=checkbox]{accent-color:#a95dcb}
 .tiles{grid-template-columns:repeat(2,1fr)}.barc{display:none}.orow>span{width:88px}.orow small{display:block}.modal-card{width:100vw;max-height:94vh;align-self:flex-end;border-radius:16px 16px 0 0}}
 @media(max-width:900px){#sheet.open~#toast{bottom:auto;top:calc(116px + env(safe-area-inset-top))}
 #sumBody .bt th,#sumBody .bt td{padding:6px 4px;font-size:11.5px}.rt th .dot{display:block;margin:0 0 3px auto}.rt .lnk{font-size:12px}}
+.modal-card.narrow{max-width:440px}#firmBody label{margin-top:12px}#firmBody>button,.wx{border-radius:18px;padding:11px}#firmBody h3{font-size:15px;font-weight:500;margin:20px 0 4px}
+.fh{margin:10px 0 4px;font-size:14px}.fh small{color:#5f6368}.qd{margin:0 0 6px}#fNextNote{margin-top:6px}.danger{color:#b3261e!important}.err2{color:#b3261e;font-weight:500}
+.hrow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #f1f3f4;padding:9px 0;font-size:13px}.hrow p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.hrow small{color:#5f6368}.z{color:#9aa0a6}
+.pn{font-size:12px;color:#3c4043;margin-top:5px;overflow-wrap:anywhere}.pn small{color:#80868b}.pn.due,.late{color:#b3261e!important}
+.sug{display:flex;gap:8px;margin:8px 0 2px}.sug button{margin:0;flex:1;border-radius:18px}.sug select{width:104px;border-radius:18px}
+#sheetBody h4{margin:12px 0 2px;font-size:13px;font-weight:500;color:#5f6368}
+.seg{border:0;padding:6px 0 0}.wk{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 12px;font-size:14px}.wk .ico{font-size:24px}.wk .ico:disabled{opacity:.25}.dayr td{background:#faf5fc;font-weight:500;color:#7b3a9b}
+@media(max-width:900px){#sumBody .seg{padding-top:2px}}
 </style>
 </head>
 <body>
@@ -217,6 +225,7 @@ input[type=checkbox]{accent-color:#a95dcb}
   </div>
 
   <div class="row"><button id="reportBtn" type="button">Özet ekranı</button><button id="xlsxBtn" type="button" class="secondary">Excel olarak indir</button></div>
+  <button id="addBtn" type="button" class="secondary">+ Haritadan yeni firma ekle</button>
 
   <label class="chk"><input type="checkbox" id="strictMode">Katı mod: yalnızca kapı numarası doğrulanan adresleri göster</label>
   <label for="markFilter">İşaret filtresi</label>
@@ -273,11 +282,13 @@ input[type=checkbox]{accent-color:#a95dcb}
 <main id="map"></main>
 <div id="mapBtns">
   <button type="button" data-mb="report" title="Özet" aria-label="Özet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg></button>
+  <button type="button" data-mb="plan" title="Takvim" aria-label="Planlanan ziyaretler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/></svg><span id="planCount" style="display:none"></span></button>
   <button type="button" data-mb="route" title="Günlük rota" aria-label="Günlük rota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H16a3.2 3.2 0 0 0 0-6.5H8a3.2 3.2 0 0 1 0-6.5h7.5"/></svg><span id="routeCount" style="display:none"></span></button>
   <button type="button" data-mb="me" title="Konumum" aria-label="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>
 </div>
-<section id="sheet" aria-label="Yakınımda ve rota"><div class="shead"><button type="button" class="tab" data-tab="near">Yakınımda</button><button type="button" class="tab" data-tab="route">Rota</button><button type="button" class="ico" data-close="1" aria-label="Kapat">✕</button></div><div id="sheetBody"></div></section>
+<section id="sheet" aria-label="Yakınımda ve rota"><div class="shead"><button type="button" class="tab" data-tab="near">Yakınımda</button><button type="button" class="tab" data-tab="route">Rota</button><button type="button" class="tab" data-tab="plan">Takvim</button><button type="button" class="ico" data-close="1" aria-label="Kapat">✕</button></div><div id="sheetBody"></div></section>
 <div id="toast" role="status"><span id="toastText"></span><button id="toastCancel" type="button">İptal</button></div>
+<div class="modal" id="firmModal"><div class="modal-card narrow"><div class="modal-head"><b id="firmTitle"></b><button id="firmClose" type="button" class="secondary">Kapat</button></div><div id="firmBody"></div></div></div>
 <div class="modal" id="sumModal"><div class="modal-card"><div class="modal-head"><b>Ziyaret özeti</b><button id="sumClose" type="button" class="secondary">Kapat</button></div><div id="sumBody"></div></div></div>
 <div class="modal" id="banModal">
   <div class="modal-card">
@@ -734,7 +745,7 @@ const CFG = { dbUrl: "" };
 const OWNERS = USERS.map(u => u.username);
 const userOf = o => USERS.find(u => u.username === o) || USERS[0];
 const first = o => userOf(o).label.split(" ")[0];
-const makeDs = (owner, d) => ({ owner, uploadedAt: d.uploadedAt || "", bans: new Map((d.bans || []).map(b => [b.k, b])), docFixes: d.fixes || {}, fixes: { ...(d.fixes || {}) }, pending: {}, docVisits: d.visits || {}, visits: { ...(d.visits || {}) }, pendV: {}, records: d.recs, groups: [], marks: {}, marksVer: "" });
+const makeDs = (owner, d) => ({ owner, uploadedAt: d.uploadedAt || "", bans: new Map((d.bans || []).map(b => [b.k, b])), docFixes: d.fixes || {}, fixes: { ...(d.fixes || {}) }, pending: {}, docVisits: d.visits || {}, visits: { ...(d.visits || {}) }, pendV: {}, docK: { log: d.log || {}, plan: d.plan || {}, added: d.added || {} }, kv: { log: { ...(d.log || {}) }, plan: { ...(d.plan || {}) }, added: { ...(d.added || {}) } }, pendK: { log: {}, plan: {}, added: {} }, records: d.recs, groups: [], marks: {}, marksVer: "" });
 function syncAll() {
   const all = OWNERS.map(o => DS[o]).filter(Boolean);
   records = all.flatMap(d => d.records);
@@ -1062,6 +1073,11 @@ function initMap() {
       c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
       c.font = `700 ${Math.round(r * 1.2)}px Roboto,system-ui,-apple-system,"Segoe UI",sans-serif`;
       c.fillText(o.letter, x, cy + r * 0.43);
+      if (o.due) {   // günü gelen plan: sol üstte ünlem
+        const bx = x - r * 0.85, by = cy - r * 0.75, br = Math.max(7, r * 0.6);
+        c.beginPath(); c.arc(bx, by, br, 0, 7); c.fillStyle = "#a95dcb"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
+        c.fillStyle = "#fff"; c.font = `800 ${Math.round(br * 1.6)}px Roboto,system-ui,sans-serif`; c.fillText("!", bx, by + br * 0.56);
+      }
       if (o.count > 1) {
         const bx = x + r * 0.85, by = cy - r * 0.75, br = Math.max(6, r * 0.55);
         c.beginPath(); c.arc(bx, by, br, 0, 7); c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1; c.strokeStyle = "#5f6368"; c.stroke();
@@ -1077,7 +1093,7 @@ function initMap() {
     },
     _updateBounds() {
       const r = this._radius, p = this._point;
-      this._pxBounds = L.bounds([p.x - r - 5, p.y - r * (PIN_H + 1) - 8], [p.x + r + 10, p.y + 6]);
+      this._pxBounds = L.bounds([p.x - r - 12, p.y - r * (PIN_H + 1) - 8], [p.x + r + 10, p.y + 6]);
     },
     _updatePath() { this._renderer._updateLetterPin(this); },
     _containsPoint(q) {
@@ -1106,6 +1122,7 @@ function initMap() {
     .catch(e => { console.warn("Altlık:", e); plain.addTo(map); ctl.addBaseLayer(plain, "Harita"); })
     .finally(() => ctl.addBaseLayer(sat, "Uydu"));
   layer = L.layerGroup().addTo(map);
+  map.on("contextmenu", e => { if (currentUser && !fixId) openAdd(e.latlng.lat, e.latlng.lng); });   // haritaya uzun basma: yeni firma
   let size = pinSize();
   map.on("zoomend", () => { if (pinSize() !== size) { size = pinSize(); renderMarkers(false); } });
   if (document.fonts) document.fonts.load("700 14px Roboto").then(() => renderMarkers(false)).catch(() => {});
@@ -1192,7 +1209,7 @@ function ghMutate(name, change, message) {
 function normDoc(j) {
   if (Array.isArray(j)) j = { firms: j };
   j = j && typeof j === "object" ? j : {};
-  return { v: 2, uploadedAt: j.uploadedAt || "", bans: (Array.isArray(j.bans) ? j.bans : []).filter(b => b && b.k), fixes: j.fixes && typeof j.fixes === "object" ? j.fixes : {}, visits: j.visits && typeof j.visits === "object" ? j.visits : {}, firms: Array.isArray(j.firms) ? j.firms : [] };
+  return { v: 2, uploadedAt: j.uploadedAt || "", bans: (Array.isArray(j.bans) ? j.bans : []).filter(b => b && b.k), fixes: j.fixes && typeof j.fixes === "object" ? j.fixes : {}, visits: j.visits && typeof j.visits === "object" ? j.visits : {}, ...Object.fromEntries(["log", "plan", "added"].map(k => [k, j[k] && typeof j[k] === "object" ? j[k] : {}])), firms: Array.isArray(j.firms) ? j.firms : [] };
 }
 const saveDoc = (owner, change, msg) => ghMutate(owner + ".json", j => { const d = normDoc(j); change(d); return d; }, msg);
 
@@ -1216,7 +1233,7 @@ async function loadDoc(owner, strict) {
     } catch { bad = true; }
   }
   const d = normDoc(j);
-  return { uploadedAt: d.uploadedAt, bans: d.bans, fixes: d.fixes, visits: d.visits, recs: recsFromJson(d.firms), bad };
+  return { uploadedAt: d.uploadedAt, bans: d.bans, fixes: d.fixes, visits: d.visits, log: d.log, plan: d.plan, added: d.added, recs: recsFromJson(d.firms), bad };
 }
 
 const coordJson = g => (g && g.coords
@@ -1237,6 +1254,7 @@ async function saveUpload(ds) {
     d.uploadedAt = ds.uploadedAt;
     d.firms = firmsJson(ds);
     putFixes(d, ds.fixes);
+    putKv(d, ds.kv);
     putVisits(d, ds.visits);
   }, `Veri güncelleme: ${ds.owner} (${ds.records.length} firma)`);
   dropDraft(ds.owner);
@@ -1265,6 +1283,7 @@ function absorb(ds, d) {
   ds.docVisits = d.visits;
   for (const [k, v] of Object.entries(d.visits)) if (newer(v, ds.visits[k])) ds.visits[k] = v;
   dropVisits(ds, d.visits);
+  absorbKv(ds, d);
   applyVisits(ds);
 }
 async function trySave(fn, okMsg) {
@@ -1312,6 +1331,7 @@ const visitDbPath = (o, k) => `visits/${encodeURIComponent(fbKey(o))}${k ? "/" +
 function applyVisit(f, x) {
   if (!x) return;
   if (x.undo) { if (f.lastVisit === x.d) f.lastVisit = x.prev || ""; return; }
+  if (x.was && f.lastVisit === x.was) f.lastVisit = x.prev || "";
   const a = parseDate(x.d), b = parseDate(f.lastVisit);
   if (a && (!b || a > b)) f.lastVisit = x.d;
 }
@@ -1334,23 +1354,174 @@ function dropVisits(ds, saved) {
   }
   writeVisits(ds);
 }
-const visitMark = r => { const v = DS[r.owner].visits[r.code]; return v && !v.undo && r.days === 0 && v.d === r.lastVisit ? v : null; };
-async function toggleVisit(uid) {
-  const r = recByUid(uid);
-  if (!r) return;
-  const ds = DS[r.owner], old = visitMark(r), at = new Date().toISOString();
-  if (!old && r.days === 0) return;
-  const v = old ? { d: old.d, prev: old.prev || "", undo: true, by: currentUser, at } : { d: trDate(new Date()), prev: r.lastVisit || "", by: currentUser, at };
-  ds.visits[r.code] = v; ds.pendV[r.code] = v;
-  writeVisits(ds); applyVisits(ds);
-  renderAll(false); renderSheet(); drawRoute();
-  if (curPopup && curPopup._render) curPopup._render();
-  const what = old ? "Ziyaret geri alındı" : `${r.name}: bugün ziyaret edildi`;
+
+/* ================== NOT / GEÇMİŞ / PLAN / YENİ FİRMA ================== */
+// Veri dosyasında: log (ziyaret kayıtları), plan (sonraki ziyaret), added (haritadan eklenen firmalar). Her kayıtta "at" en yenisi geçerlidir.
+const KINDS = ["log", "plan", "added"], ADDED = "Haritadan eklendi";
+const kvLocal = (kind, o) => `ist_${kind}_${o}`, kvDb = (kind, o, k) => `${kind}/${encodeURIComponent(fbKey(o))}${k ? "/" + encodeURIComponent(k) : ""}`;
+const day0 = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
+const fromIso = s => (/^\d{4}-\d\d-\d\d$/.test(s || "") ? s.split("-").reverse().join(".") : ""), toIso = s => { const d = parseDate(s); return d ? fmtDate(d) : ""; };
+async function loadKv(ds) {
+  await Promise.all(KINDS.map(async kind => {
+    const add = src => { for (const [k, v] of Object.entries(src || {})) if (v && v.at && newer(v, ds.docK[kind][k]) && newer(v, ds.pendK[kind][k])) ds.pendK[kind][k] = v; };
+    add(readLs(kvLocal(kind, ds.owner)));
+    if (dbOn()) { try { add(await dbGet(kvDb(kind, ds.owner))); } catch {} }
+    for (const [k, v] of Object.entries(ds.pendK[kind])) if (newer(v, ds.kv[kind][k])) ds.kv[kind][k] = v;
+  }));
+}
+const writeKv = ds => KINDS.forEach(kind => lsSet(kvLocal(kind, ds.owner), JSON.stringify(ds.pendK[kind])));
+const addedFirm = x => ({ code: x.code, name: x.name, address: x.address, lastVisit: "", lat: x.lat, lng: x.lng, quality: "manual", matchedAddress: ADDED, reason: "" });
+function putKv(d, src) {
+  for (const kind of KINDS) for (const [k, v] of Object.entries(src[kind])) if (newer(v, d[kind][k])) {
+    d[kind][k] = v;
+    if (kind === "added" && v.del) d.firms = d.firms.filter(f => f.code !== k);
+  }
+  const have = new Set(d.firms.map(f => f.code));
+  for (const [k, x] of Object.entries(d.added)) if (!x.del && !have.has(k)) d.firms.push(addedFirm(x));
+}
+function applyAdded(ds) {
+  const have = new Set(ds.records.map(r => r.code));
+  for (const [k, x] of Object.entries(ds.kv.added)) {
+    if (!x.del && !have.has(k)) ds.records.push(...recsFromJson([addedFirm(x)]));
+    if (x.del && ds.pendK.added[k]) ds.records = ds.records.filter(r => r.code !== k);
+  }
+}
+function absorbKv(ds, d) {
+  for (const kind of KINDS) {
+    ds.docK[kind] = d[kind];
+    for (const [k, v] of Object.entries(d[kind])) if (newer(v, ds.kv[kind][k])) ds.kv[kind][k] = v;
+    for (const k of Object.keys(ds.pendK[kind])) if (d[kind][k] && !newer(ds.pendK[kind][k], d[kind][k])) { delete ds.pendK[kind][k]; if (dbOn()) dbSet(kvDb(kind, ds.owner, k), null).catch(() => {}); }
+  }
+  writeKv(ds);
+}
+// Firma eklenince/silinince grupları, bulunan konumları kaybetmeden yeniden kurar
+function rebuild(ds) {
+  for (const g of ds.groups) for (const c of g.companies) Object.assign(c, coordJson(g));
+  applyAdded(ds);
+  ds.groups = buildGroups(ds);
+  applyFixes(ds); applyVisits(ds); syncAll();
+}
+const hasPending = ds => Object.keys(ds.pending).length + Object.keys(ds.pendV).length + KINDS.reduce((s, k) => s + Object.keys(ds.pendK[k]).length, 0);
+const refreshAll = () => { renderAll(false); renderSheet(); drawRoute(); if (curPopup && curPopup._render) curPopup._render(); if ($("sumModal").classList.contains("open")) renderReport(); };
+// changes: [tür, anahtar, değer]; tür "visits" veya KINDS'ten biri
+async function commitKv(ds, changes, what) {
+  const at = new Date().toISOString();
+  for (const [kind, k, v] of changes) {
+    const x = { ...v, by: currentUser, at };
+    if (kind === "visits") { ds.visits[k] = x; ds.pendV[k] = x; } else { ds.kv[kind][k] = x; ds.pendK[kind][k] = x; }
+  }
+  writeVisits(ds); writeKv(ds); applyVisits(ds);
+  if (changes.some(c => c[0] === "added")) rebuild(ds);
+  refreshAll();
   let where = "";
   if (canSave()) { toast(what + ". Kaydediliyor..."); try { await pushPending(ds); where = " ve kaydedildi."; } catch {} }
-  if (!where && dbOn()) { try { await dbSet(visitDbPath(ds.owner, r.code), v); where = " ve tüm cihazlara kaydedildi."; } catch {} }
+  if (!where && dbOn()) {
+    try { for (const [kind, k] of changes) await dbSet(kind === "visits" ? visitDbPath(ds.owner, k) : kvDb(kind, ds.owner, k), kind === "visits" ? ds.visits[k] : ds.kv[kind][k]); where = " ve tüm cihazlara kaydedildi."; } catch {}
+  }
   say(where ? "✔ " + what + where : `⚠ ${what}, ama şimdilik yalnızca bu cihazda duruyor. Bağlantı gelince kendiliğinden gönderilir.`, true);
-  if (curPopup && curPopup._render) curPopup._render();
+  refreshAll();
+}
+
+const logOf = r => Object.entries(DS[r.owner].kv.log).filter(([, v]) => v.c === r.code && !v.del).map(([id, v]) => ({ id, ...v })).sort((a, b) => (parseDate(b.d) || 0) - (parseDate(a.d) || 0) || String(b.at).localeCompare(String(a.at)));
+const planOf = r => { const p = DS[r.owner].kv.plan[r.code]; return p && p.d ? p : null; };
+const isDue = r => { const p = planOf(r), d = p && parseDate(p.d); return !!d && d <= day0(); };
+const visitMark = r => { const v = DS[r.owner].visits[r.code]; return v && !v.undo && r.days === 0 && v.d === r.lastVisit ? v : null; };
+// Silinen ziyaretten sonra geçerli tarih: kalan kayıtların en yenisi, o da yoksa listedeki tarih
+function undoVisit(r, d) {
+  const v = DS[r.owner].visits[r.code];
+  if (!v || v.undo || v.d !== d) return [];
+  const rest = logOf(r).find(x => x.d !== d), a = rest && parseDate(rest.d), b = parseDate(v.prev);
+  return [["visits", r.code, a && (!b || a > b) ? { d: rest.d, prev: v.prev || "", was: d } : { d, prev: v.prev || "", undo: true }]];
+}
+function saveVisit(uid, { d, n = "", next = "", nn = "" }) {
+  const r = recByUid(uid);
+  if (!r) return;
+  const a = parseDate(d), b = parseDate(r.lastVisit), ch = [["log", `${r.code}_${Date.now()}`, { c: r.code, d, n: n.trim().slice(0, 500) }]];
+  if (a && (!b || a > b)) ch.push(["visits", r.code, { d, prev: r.lastVisit || "" }]);
+  if (next || planOf(r)) ch.push(["plan", r.code, { d: next, n: next ? nn.trim().slice(0, 200) : "" }]);
+  return commitKv(DS[r.owner], ch, `${r.name}: ${d === trDate(new Date()) ? "bugünkü" : d + " tarihli"} ziyaret işlendi`);
+}
+function removeLog(uid, id) {
+  const r = recByUid(uid), e = r && DS[r.owner].kv.log[id];
+  if (!e) return;
+  const more = logOf(r).some(x => x.id !== id && x.d === e.d);
+  return commitKv(DS[r.owner], [["log", id, { ...e, del: true }], ...(more ? [] : undoVisit(r, e.d))], "Ziyaret kaydı silindi");
+}
+// Hızlı işaretle / geri al
+function toggleVisit(uid) {
+  const r = recByUid(uid);
+  if (!r) return;
+  if (!visitMark(r)) return r.days === 0 ? null : saveVisit(uid, { d: trDate(new Date()) });
+  return commitKv(DS[r.owner], [...logOf(r).filter(x => x.d === r.lastVisit).map(({ id, ...x }) => ["log", id, { ...x, del: true }]), ...undoVisit(r, r.lastVisit)], "Bugünkü ziyaret geri alındı");
+}
+
+// ---- Firma penceresi: ziyaret formu, sonraki ziyaret, geçmiş
+let firmUid = "", firmMode = "", addAt = null;
+const plusDays = n => { const d = day0(); d.setDate(d.getDate() + n); return fmtDate(d); };
+const planChips = `<div class="chips qd">${[["1 hafta", 7], ["2 hafta", 14], ["1 ay", 30], ["3 ay", 90]].map(([t, n]) => `<button type="button" class="chip" data-q="${n}">${t}</button>`).join("")}</div>`;
+function openFirm(uid, mode) { firmUid = uid; firmMode = mode; renderFirm(); $("firmModal").classList.add("open"); }
+function closeFirm() { firmUid = ""; firmMode = ""; addAt = null; $("firmModal").classList.remove("open"); }
+function renderFirm() {
+  const r = recByUid(firmUid);
+  if (!r) { closeFirm(); return; }
+  const p = planOf(r), log = logOf(r), today = fmtDate(new Date());
+  $("firmTitle").textContent = firmMode === "visit" ? "Ziyaret ettim" : "Geçmiş ve plan";
+  const planBox = `<label for="fNext">Sonraki ziyaret (isteğe bağlı)</label>${planChips}<input type="date" id="fNext" min="${today}" value="${firmMode === "visit" ? "" : p ? toIso(p.d) : ""}"><input type="text" id="fNextNote" maxlength="200" placeholder="Hatırlatma notu, ör. teklif için ara" value="${firmMode === "visit" ? "" : esc(p ? p.n || "" : "")}">`;
+  const head = `<p class="fh"><b>${esc(r.code)} - ${esc(r.name)}</b><br><small>${esc(r.address)}</small></p>`;
+  if (firmMode === "visit") {
+    $("firmBody").innerHTML = head + `<label for="fDate">Ziyaret tarihi</label><input type="date" id="fDate" max="${today}" value="${today}"><label for="fNote">Not (isteğe bağlı)</label><textarea id="fNote" maxlength="500" placeholder="Ne konuşuldu? Ör. teklif istedi, ocakta aranacak"></textarea>${planBox}
+      ${p ? `<p class="hint">Bu firma için ${esc(p.d)} tarihli bir plan vardı. Kaydedince o plan tamamlanmış sayılır.</p>` : ""}<button type="button" data-f="save">Kaydet</button>`;
+    return;
+  }
+  const old = r.lastVisit && !log.some(x => x.d === r.lastVisit);
+  $("firmBody").innerHTML = head + `${planBox}<div class="row"><button type="button" data-f="plan">Planı kaydet</button>${p ? `<button type="button" class="secondary" data-f="noplan">Planı kaldır</button>` : ""}</div>
+    <h3>Ziyaret geçmişi</h3>${log.map(x => `<div class="hrow"><div><b>${esc(x.d)}</b> <small>${esc(first(x.by || r.owner))}</small>${x.n ? `<p>${esc(x.n)}</p>` : `<p class="z">Not yazılmamış</p>`}</div><button type="button" class="ico" data-del="${esc(x.id)}" aria-label="Bu kaydı sil">✕</button></div>`).join("")}
+    ${old ? `<div class="hrow"><div><b>${esc(r.lastVisit)}</b> <small>yüklenen listeden</small></div></div>` : ""}${log.length || old ? "" : `<p class="hint">Bu firmaya henüz ziyaret kaydedilmemiş.</p>`}
+    <button type="button" class="secondary" data-f="visit">+ Ziyaret ekle</button>${isAdded(r) ? `<button type="button" class="secondary danger" data-f="delfirm">Eklediğim bu firmayı sil</button>` : ""}`;
+}
+const isAdded = r => { const a = DS[r.owner].kv.added[r.code]; return !!a && !a.del; };
+
+// ---- Haritadan yeni firma
+const NEW = "__yeni__";
+function startAdd() {
+  if (!currentUser || !map) return;
+  cancelFix(); fixId = NEW; drawer(false); closeSheet(); map.closePopup();
+  map.getContainer().style.cursor = "crosshair"; map.on("click", onFixClick);
+  toast("Yeni firmanın yerine haritada dokunun.", true);
+}
+async function openAdd(lat, lng) {
+  if (!IN_IST(lat, lng)) { toast("Seçtiğiniz yer İstanbul dışında."); return; }
+  addAt = { lat, lng }; firmMode = "add"; firmUid = "";
+  const mine = addAt;
+  $("firmTitle").textContent = "Yeni firma ekle";
+  $("firmBody").innerHTML = `<label for="aName">Firma adı</label><input id="aName" type="text" maxlength="120"><label for="aAddr">Adres</label><textarea id="aAddr" maxlength="250" style="min-height:64px" placeholder="Adres aranıyor..."></textarea>
+    <label for="aCode">Firma kodu (yalnızca rakam, bilmiyorsanız boş bırakın)</label><input id="aCode" type="text" inputmode="numeric" maxlength="18" placeholder="Boşsa geçici kod verilir"><label for="aOwner">Kimin firması?</label><select id="aOwner">${USERS.map(u => `<option value="${esc(u.username)}"${u.username === currentUser ? " selected" : ""}>${esc(u.label)}</option>`).join("")}</select>
+    <p class="hint err2" id="aErr"></p><button type="button" data-f="add">Firmayı ekle</button>`;
+  $("firmModal").classList.add("open");
+  let txt = "";
+  try {
+    await slot("nom");
+    const r = await svcFetch("nom", `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=tr&lat=${lat}&lon=${lng}`), a = r.ok ? (await r.json()).address || {} : {};
+    const ds = [a.town, a.city_district, a.district, a.municipality, a.county, a.city, a.suburb].map(x => findDistrict(normText(x || "").split(" "), 0)).find(Boolean), nb = a.neighbourhood || a.quarter || a.suburb || "";
+    txt = [nb && !DIST[userKey(nb)] ? (/mah/i.test(nb) ? nb : nb + " Mah") : "", a.road || a.pedestrian || "", a.house_number ? "No " + a.house_number : "", ds ? DIST[ds] : "", "İstanbul"].filter(Boolean).join(" ");
+  } catch {}
+  if (addAt !== mine || !$("aAddr")) return;
+  $("aAddr").placeholder = "Mahalle, cadde/sokak, no, ilçe";
+  if (!$("aAddr").value) $("aAddr").value = txt;
+}
+function submitAdd() {
+  const err = t => { $("aErr").textContent = t; }, name = $("aName").value.trim(), address = $("aAddr").value.replace(/\s+/g, " ").trim(), rawc = $("aCode").value.trim(), owner = $("aOwner").value;
+  if (name.length < 2) return err("Firma adını yazın.");
+  if (address.length < 5) return err("Adresi yazın.");
+  let code = rawc ? cleanCode(rawc) : "";
+  if (code === null) return err("Firma kodu yalnızca rakamlardan oluşmalı.");
+  const used = c => records.some(r => r.owner === owner && r.code === c);
+  if (code && used(code)) return err("Bu kod zaten başka bir firmada var.");
+  if (!code) { let n = Number("99" + String(Date.now()).slice(-8)); while (used(String(n))) n++; code = String(n); }
+  const at = addAt;
+  closeFirm();
+  hidden.delete(owner);
+  commitKv(DS[owner], [["added", code, { code, name, address, lat: +at.lat.toFixed(6), lng: +at.lng.toFixed(6) }]], `${name} eklendi${rawc ? "" : ` (geçici kod ${code})`}`);
 }
 
 /* ================== KONUMUM + GÜNLÜK ROTA ================== */
@@ -1378,11 +1549,13 @@ function locate() {
       if (!IN_IST(lat, lng)) toast("Konumunuz İstanbul dışında görünüyor; yakındaki firmalar yine de uzaklığa göre sıralandı.");
       else map.setView([lat, lng], 14);
     }
+    if (firstTime && wantSuggest) buildSuggestion();
     if (far) { renderSheet(); if (firstTime && route.ids.length) drawRoute(); }
   }, e => {
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     watchId = null;
     toast(e.code === 1 ? "Konum izni kapalı. Tarayıcı ayarlarından bu site için konuma izin verin." : "Konum alınamadı. Telefonun konum özelliği açık mı?");
+    if (wantSuggest) buildSuggestion();
     renderSheet();
   }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
 }
@@ -1527,10 +1700,12 @@ function renderSheet() {
     }).join("") || `<p class="hint">Bu filtreyle gösterilecek firma yok.</p>`);
     return;
   }
+  if (sheetTab === "plan") { box.innerHTML = planHtml(); return; }
+  const sug = `<div class="sug"><button type="button" data-suggest="1">Bugün nereye gideyim?</button><select id="sugN" aria-label="Durak sayısı">${[4, 6, 8, 10].map(n => `<option value="${n}"${n === sugN ? " selected" : ""}>${n} durak</option>`).join("")}</select></div>`;
   const gs = route.ids.map((id, i) => [byId(id), i, id]);
-  if (!gs.length) { box.innerHTML = `<p class="hint">Rotanız boş. Haritada bir firmaya dokunup <b>Rotaya ekle</b> deyin veya <b>Yakınımda</b> listesinden seçin.</p>`; return; }
+  if (!gs.length) { box.innerHTML = sug + `<p class="hint">Size yakın ve uzun süredir gidilmemiş firmalarınızdan rota önerir.</p><p class="hint">Kendiniz seçmek için haritada bir firmaya dokunup <b>Rotaya ekle</b> deyin veya <b>Yakınımda</b> listesinden seçin.</p>`; return; }
   const left = gs.filter(([g]) => isIn(g) && !isDone(g)).length, mins = routeInfo && routeInfo.sec ? Math.round(routeInfo.sec / 60) : 0;
-  box.innerHTML = `<p class="hint"><b>${left} durak kaldı</b>${routeInfo ? ` · ${km(routeInfo.m)}${mins ? ` · yaklaşık ${mins >= 60 ? Math.floor(mins / 60) + " sa " : ""}${mins % 60} dk (trafik hariç)` : " (kuş uçuşu, yol çizilemedi)"}` : ""}${me ? "" : "<br>Bulunduğunuz yerden başlaması için Konumum düğmesini açın."}</p>
+  box.innerHTML = sug + `<p class="hint"><b>${left} durak kaldı</b>${routeInfo ? ` · ${km(routeInfo.m)}${mins ? ` · yaklaşık ${mins >= 60 ? Math.floor(mins / 60) + " sa " : ""}${mins % 60} dk (trafik hariç)` : " (kuş uçuşu, yol çizilemedi)"}` : ""}${me ? "" : "<br>Bulunduğunuz yerden başlaması için Konumum düğmesini açın."}</p>
     <div class="sact"><button type="button" data-sort="1">En kısa sıraya diz</button><button type="button" class="ghost" data-fit="1">Tümünü göster</button><button type="button" class="ghost" data-clear="1">Temizle</button></div>` +
     gs.map(([g, i, id]) => (isIn(g) ? stopRow(g, i) : `<div class="srow"><span class="sno">!</span><span class="smain"><small>Bu durak artık listede yok</small></span><button type="button" class="ico" data-stop="${esc(id)}" aria-label="Rotadan çıkar">✕</button></div>`)).join("") +
     `<p class="hint credit">Yol: OSRM / FOSSGIS, &copy; OpenStreetMap · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">haritayı düzelt</a></p>`;
@@ -1575,7 +1750,7 @@ async function readXlsx(buf) {
 const HEAD = {
   user: /^(kullanici( adi)?|sorumlu|temsilci|satis temsilcisi|personel)$/, code: /^((firma|musteri|cari|hesap) )?(kod|kodu|code|no|numarasi)$/,
   name: /^((firma|musteri|cari) )?(ad|adi|isim|ismi|unvan|unvani)$|^(firma|musteri|cari|ticari unvan|ticari unvani)$/, addr: /adres/, dist: /^ilce( adi)?$/, city: /^(il|sehir)( adi)?$/,
-  visit: /ziyaret(?!.*(durum|sure|sayi|gun))/, lat: /^enlem$/, lng: /^boylam$/
+  visit: /^(?!.*(sonraki|planlanan|gelecek)).*ziyaret(?!.*(durum|sure|sayi|gun|eden))/, lat: /^enlem$/, lng: /^boylam$/
 };
 function findHeader(rows) {
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
@@ -1601,26 +1776,26 @@ function tidyTable(rows) {
 }
 async function downloadExcel() {
   if (!records.length) { toast("İndirilecek firma yok."); return; }
+  makeXlsx(["Kullanıcı", "Kod", "Firma Adı", "Adres", "Son Ziyaret", "Gün", "Durum", "Son Not", "Sonraki Ziyaret"], records.map(c => { const p = planOf(c), x = logOf(c).find(x => x.n); return [c.owner, c.code, c.name, c.address, parseDate(c.lastVisit) || c.lastVisit, c.days, c.banned ? "Banlı" : BUCKETS[c.bucketKey].label, x ? x.n : "", p ? parseDate(p.d) : ""]; }),
+    [15, 13, 32, 62, 13, 7, 12, 45, 16], "Firmalar", `MKE firma listesi ${fmtDate(new Date())}.xlsx`);
+}
+// Tarihler gerçek Excel tarihi olarak yazılır
+async function makeXlsx(head, rows, widths, sheet, file) {
   try {
-    const z = await needZip(), x = s => esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ""), A = "ABCDEFG";
-    const head = ["Kullanıcı", "Kod", "Firma Adı", "Adres", "Son Ziyaret", "Gün", "Durum"];
-    const cell = (i, r, v, st) => { if (v === "" || v === null || v === undefined) return ""; const ref = A[i] + r; return typeof v === "number" ? `<c r="${ref}"${st ? ` s="${st}"` : ""}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st ? ` s="${st}"` : ""}><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
-    const serial = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5);
-    const body = records.map((c, k) => {
-      const r = k + 2, d = parseDate(c.lastVisit);
-      return `<row r="${r}">${[c.owner, c.code, c.name, c.address, d ? serial(d) : c.lastVisit, c.days, c.banned ? "Banlı" : BUCKETS[c.bucketKey].label].map((v, i) => cell(i, r, v, i === 4 && d ? 1 : 0)).join("")}</row>`;
-    }).join("");
+    const z = await needZip(), x = s => esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ""), A = "ABCDEFGHIJKLMNOP";
+    const cell = (i, r, v, st) => { if (v === "" || v === null || v === undefined) return ""; const ref = A[i] + r; if (v instanceof Date) return `<c r="${ref}" s="1"><v>${Math.round((Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) - Date.UTC(1899, 11, 30)) / 864e5)}</v></c>`; return typeof v === "number" ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st ? ` s="${st}"` : ""}><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
+    const body = rows.map((c, k) => `<row r="${k + 2}">${c.map((v, i) => cell(i, k + 2, v, 0)).join("")}</row>`).join("");
     const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', T = "application/vnd.openxmlformats-officedocument.spreadsheetml.", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", e = s => new TextEncoder().encode(H + s);
     const zip = z.zipSync({
       "[Content_Types].xml": e(`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`),
       "_rels/.rels": e(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
-      "xl/workbook.xml": e(`<workbook ${M} xmlns:r="${R}"><sheets><sheet name="Firmalar" sheetId="1" r:id="rId1"/></sheets></workbook>`),
+      "xl/workbook.xml": e(`<workbook ${M} xmlns:r="${R}"><sheets><sheet name="${sheet}" sheetId="1" r:id="rId1"/></sheets></workbook>`),
       "xl/_rels/workbook.xml.rels": e(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`),
       "xl/styles.xml": e(`<styleSheet ${M}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`),
-      "xl/worksheets/sheet1.xml": e(`<worksheet ${M}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${[15, 11, 32, 62, 13, 7, 12].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData><row r="1">${head.map((h, i) => cell(i, 1, h, 2)).join("")}</row>${body}</sheetData><autoFilter ref="A1:G${records.length + 1}"/></worksheet>`)
+      "xl/worksheets/sheet1.xml": e(`<worksheet ${M}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData><row r="1">${head.map((h, i) => cell(i, 1, h, 2)).join("")}</row>${body}</sheetData><autoFilter ref="A1:${A[head.length - 1]}${rows.length + 1}"/></worksheet>`)
     });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([zip], { type: T + "sheet" })); a.download = `MKE firma listesi ${fmtDate(new Date())}.xlsx`;
+    a.href = URL.createObjectURL(new Blob([zip], { type: T + "sheet" })); a.download = file;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   } catch (e) { toast("⚠ Excel oluşturulamadı: " + e.message); }
 }
@@ -1636,7 +1811,9 @@ function renderReport() {
   const by = new Map();
   for (const r of rs) { const g = pg.get(r.owner + "|" + r.gkey), d = (g && g.parsed.district) || findDistrict(normText(r.address).split(" "), 0) || ""; if (!by.has(d)) by.set(d, []); by.get(d).push(r); }
   const rows = [...by].map(([d, a]) => ({ d, n: a.length, c: cnt(a) })).sort((a, b) => late(b.c) - late(a.c) || b.n - a.n);
-  $("sumBody").innerHTML = `<div class="chips">${[["ALL", "İkisi birlikte"], ...OWNERS.map(o => [o, first(o)])].map(([v, t]) => `<button type="button" class="chip${sumOwner === v ? " on" : ""}" data-sum="${v}" aria-pressed="${sumOwner === v}">${esc(t)}</button>`).join("")}</div>
+  const top = `<div class="shead seg"><button type="button" class="tab${sumView === "all" ? " on" : ""}" data-view="all">Genel durum</button><button type="button" class="tab${sumView === "week" ? " on" : ""}" data-view="week">Haftalık rapor</button></div><div class="chips">${[["ALL", "İkisi birlikte"], ...OWNERS.map(o => [o, first(o)])].map(([v, t]) => `<button type="button" class="chip${sumOwner === v ? " on" : ""}" data-sum="${v}" aria-pressed="${sumOwner === v}">${esc(t)}</button>`).join("")}</div>`;
+  if (sumView === "week") { $("sumBody").innerHTML = top + weekHtml(); return; }
+  $("sumBody").innerHTML = top + `
     <div class="tiles">${tile(n, "Toplam firma", "banlılar hariç")}${tile(rs.filter(r => r.days !== null && r.days < 7).length, "Son 7 günde gidilen", "bugün dahil")}${tile(C.OVER_90, "90+ gündür gidilmeyen", `%${pct(C.OVER_90, n)}`)}${tile(C.NEVER, "Hiç gidilmeyen", `%${pct(C.NEVER, n)}`)}</div>
     <div class="lg">${BK.map(k => `<span><i class="dot" style="background:${BUCKETS[k].color}"></i>${BUCKETS[k].label}</span>`).join("")}</div>
     ${(sumOwner === "ALL" ? OWNERS : [sumOwner]).map(o => { const a = rs.filter(r => r.owner === o); return `<div class="orow"><span>${esc(first(o))} <small>${a.length} firma</small></span>${bar(cnt(a), a.length, true)}</div>`; }).join("")}
@@ -1644,6 +1821,76 @@ function renderReport() {
     <div class="tw"><table class="bt rt"><thead><tr><th>İlçe</th><th>Firma</th>${BK.map(k => `<th><i class="dot" style="background:${BUCKETS[k].color}"></i>${BUCKETS[k].label.replace(" Gün", "")}</th>`).join("")}<th class="barc">Dağılım</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.d ? `<button type="button" class="lnk" data-dist="${r.d}">${DIST[r.d]}</button>` : "İlçe yazmıyor"}</td><td>${r.n}</td>${BK.map(k => `<td${r.c[k] ? "" : ' class="z"'}>${r.c[k]}</td>`).join("")}<td class="barc">${bar(r.c, r.n)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function openReport() { closeSheet(); drawer(false); renderReport(); $("sumModal").classList.add("open"); }
+
+/* ================== BUGÜN NEREYE GİDEYİM? ================== */
+let sugN = 6, wantSuggest = false;
+function suggestRoute() {
+  if (route.ids.some(id => isIn(byId(id)) && !isDone(byId(id))) && !confirm("Şu anki rotanız önerilen yeni rotayla değişsin mi?")) return;
+  if (!me && navigator.geolocation) { wantSuggest = true; locate(); return; }
+  buildSuggestion();
+}
+function buildSuggestion() {
+  wantSuggest = false;
+  const c = map.getCenter(), from = me && IN_IST(me.lat, me.lng) ? me : { lat: c.lat, lng: c.lng };
+  // günü gelen plan > hiç gidilmeyen / 90+ > 61-90 > 31-60; son 30 günde gidilenler önerilmez
+  const w = r => (isDue(r) ? 6 : r.days === null ? 2.6 : r.days > 90 ? 2.4 : r.days > 60 ? 1.3 : r.days > 30 ? 0.6 : 0);
+  let cand = groups.filter(g => g.owner === currentUser && isIn(g)).map(g => ({ g, w: Math.max(0, ...liveOf(g).map(w)) })).filter(x => x.w > 0);
+  if (!cand.length) { toast("Önerilecek firma yok: hepsine son 30 günde gidilmiş."); openSheet("route"); return; }
+  const pick = [];
+  let at = from;
+  while (pick.length < sugN && cand.length) {
+    let b = null, bs = Infinity;
+    for (const x of cand) { const s = (meters(at, x.g.coords) / 1000 + 0.4 * meters(from, x.g.coords) / 1000 + 0.7) / x.w; if (s < bs) { bs = s; b = x; } }
+    pick.push(b.g); at = b.g.coords; cand = cand.filter(x => x !== b);
+  }
+  route.ids = pick.map(g => g.id); route.day = trDate(new Date());
+  openSheet("route"); saveRoute();
+  if (!me) toast("Konumunuz bilinmediği için haritanın ortasına yakın firmalar önerildi.");
+  if (pick.length > 2 || (me && pick.length > 1)) sortRoute(); else fitRoute();
+}
+
+// ---- Takvim: planlanan ziyaretler
+const planned = () => records.filter(r => !r.banned && !hidden.has(r.owner) && planOf(r)).map(r => ({ r, p: planOf(r), d: parseDate(planOf(r).d) })).filter(x => x.d).sort((a, b) => a.d - b.d);
+function renderPlanCount() { const n = planned().filter(x => x.d <= day0()).length, e = $("planCount"); e.textContent = n || ""; e.style.display = n ? "" : "none"; }
+function planHtml() {
+  const list = planned(), t = day0(), row = ({ r, p, d }) => {
+    const diff = Math.round((d - t) / 864e5), when = diff < 0 ? `${-diff} gün gecikti` : diff === 0 ? "bugün" : diff === 1 ? "yarın" : `${diff} gün sonra`, gid = r.owner + "|" + r.gkey, on = route.ids.includes(gid);
+    return `<div class="srow"><span class="own">${esc(userOf(r.owner).letter)}</span><button type="button" class="smain" data-go="${esc(gid)}"><b>${esc(r.name)}</b><small${diff <= 0 ? ' class="late"' : ""}>${esc(p.d)} · ${when}</small>${p.n ? `<small>${esc(p.n)}</small>` : ""}</button><button type="button" class="mini${on ? " on" : ""}" data-stop="${esc(gid)}">${on ? "Rotada" : "+ Rota"}</button></div>`;
+  };
+  const due = list.filter(x => x.d <= t), next = list.filter(x => x.d > t);
+  if (!list.length) return `<p class="hint">Planlanmış ziyaret yok. Bir firmaya dokunup <b>Geçmiş ve plan</b> deyin, sonraki ziyaret tarihini seçin.</p>`;
+  return (due.length ? `<h4>Günü gelenler (${due.length})</h4>${due.map(row).join("")}` : "") + (next.length ? `<h4>Yaklaşanlar (${next.length})</h4>${next.slice(0, 60).map(row).join("")}` : "");
+}
+
+/* ================== HAFTALIK RAPOR ================== */
+let sumView = "all", weekOff = 0;
+const distOf = r => { const g = byId(r.owner + "|" + r.gkey), d = (g && g.parsed.district) || findDistrict(normText(r.address).split(" "), 0); return d ? DIST[d] : ""; };
+function weekData() {
+  const a = day0(); a.setDate(a.getDate() - (a.getDay() + 6) % 7 + weekOff * 7);
+  const b = new Date(a); b.setDate(b.getDate() + 6);
+  const inW = s => { const d = parseDate(s); return d && d >= a && d <= b ? d : null; }, rows = [];
+  for (const r of records) {
+    if (sumOwner !== "ALL" && r.owner !== sumOwner) continue;
+    const log = logOf(r);
+    for (const x of log) { const d = inW(x.d); if (d) rows.push({ d, r, by: x.by || r.owner, n: x.n || "" }); }
+    const d = !log.some(x => x.d === r.lastVisit) && inW(r.lastVisit);
+    if (d) rows.push({ d, r, by: r.owner, n: "", list: true });
+  }
+  return { a, b, rows: rows.sort((x, y) => x.d - y.d || x.by.localeCompare(y.by) || x.r.name.localeCompare(y.r.name, "tr")) };
+}
+const DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+function weekHtml() {
+  const { a, b, rows } = weekData(), tile = (v, t, s) => `<div class="tile"><b>${v}</b><span>${t}</span><small>${s}</small></div>`;
+  const by = o => rows.filter(x => x.by === o), firms = new Set(rows.map(x => x.r.uid)).size;
+  let last = "";
+  return `<div class="wk"><button type="button" class="ico" data-wk="-1" aria-label="Önceki hafta">‹</button><b>${trDate(a)} – ${trDate(b)}${weekOff === 0 ? " (bu hafta)" : ""}</b><button type="button" class="ico" data-wk="1" aria-label="Sonraki hafta"${weekOff >= 0 ? " disabled" : ""}>›</button></div>
+    <div class="tiles">${tile(rows.length, "Ziyaret", `${firms} farklı firma`)}${OWNERS.filter(o => sumOwner === "ALL" || by(o).length).map(o => tile(by(o).length, esc(first(o)), "ziyaret")).join("")}${tile(rows.filter(x => x.n).length, "Not yazılan", "ziyaret")}</div>
+    ${rows.length ? `<button type="button" class="secondary wx" data-wx="1">Bu haftayı Excel olarak indir</button><div class="tw"><table class="bt"><thead><tr><th>Kim</th><th>Firma</th><th>İlçe</th><th>Not</th></tr></thead><tbody>${rows.map(x => { const t = trDate(x.d), h = t !== last ? `<tr class="dayr"><td colspan="4">${DAYS[x.d.getDay()]}, ${t}</td></tr>` : ""; last = t; return h + `<tr><td>${esc(first(x.by))}</td><td>${esc(x.r.name)}<br><small>${esc(x.r.code)}</small></td><td>${esc(distOf(x.r))}</td><td>${x.n ? esc(x.n) : `<span class="z">${x.list ? "listeden" : "-"}</span>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="hint">Bu haftada kayıtlı ziyaret yok.</p>`}`;
+}
+function downloadWeek() {
+  const { a, b, rows } = weekData();
+  makeXlsx(["Tarih", "Gün", "Ziyaret Eden", "Kod", "Firma Adı", "Adres", "İlçe", "Not"], rows.map(x => [x.d, DAYS[x.d.getDay()], first(x.by), x.r.code, x.r.name, x.r.address, distOf(x.r), x.n]), [12, 12, 13, 12, 32, 55, 15, 50], "Haftalık", `MKE haftalık rapor ${fmtDate(a)} - ${fmtDate(b)}.xlsx`);
+}
 
 async function saveDbConfig() {
   const u = $("dbUrlInput").value.trim().replace(/\/+$/, "");
@@ -1732,9 +1979,9 @@ function applyFixes(ds) {
   }
 }
 async function pushPending(ds) {
-  const fx = { ...ds.pending }, vs = { ...ds.pendV }, nf = Object.keys(fx).length, nv = Object.keys(vs).length;
-  if (!nf && !nv) return;
-  absorb(ds, await saveDoc(ds.owner, d => { putFixes(d, fx); putVisits(d, vs); }, `${nf ? "Adres düzeltme" : "Ziyaret"}: ${ds.owner} (${currentUser})`));
+  const fx = { ...ds.pending }, vs = { ...ds.pendV }, nf = Object.keys(fx).length, ks = Object.fromEntries(KINDS.map(k => [k, { ...ds.pendK[k] }])), na = Object.keys(ks.added).length, nk = Object.keys(ks.plan).length, nv = Object.keys(vs).length + Object.keys(ks.log).length;
+  if (!hasPending(ds)) return;
+  absorb(ds, await saveDoc(ds.owner, d => { putKv(d, ks); putFixes(d, fx); putVisits(d, vs); }, `${nf ? "Adres düzeltme" : na ? "Yeni firma" : nv ? "Ziyaret" : nk ? "Plan" : "Değişiklik"}: ${ds.owner} (${currentUser})`));
 }
 // Elle verilen konumdan önceki otomatik sonuç; adres hiç bulunamamışsa null
 const prevOf = g => { const f = DS[g.owner].fixes[g.key]; return (f && f.prev) || null; };
@@ -1821,6 +2068,10 @@ function renderBanModal() {
 }
 
 /* ================== ÇİZİM ================== */
+function lastNote(c) {
+  const x = logOf(c).find(x => x.n), p = planOf(c);
+  return (x ? `<div class="pn">“${esc(x.n.length > 90 ? x.n.slice(0, 90) + "…" : x.n)}” <small>${esc(x.d)}</small></div>` : "") + (p ? `<div class="pn${isDue(c) ? " due" : ""}">Sonraki ziyaret: <b>${esc(p.d)}</b>${p.n ? " · " + esc(p.n) : ""}</div>` : "");
+}
 function popupHtml(g, m, at) {
   const bad = !g.coords;
   const note = bad ? "" : g.quality === "area" ? "⚠ Yalnızca bölge/semt düzeyinde eşleşti (kesin konum değil)"
@@ -1839,7 +2090,8 @@ function popupHtml(g, m, at) {
       <span class="badge" style="background:${b.color}${b === BUCKETS.NEVER ? ";color:#3c2f00" : ""}">${b.label}</span><strong>${esc(c.code)} - ${esc(c.name)}</strong>
       <div style="font-size:12px;color:#334155;margin-top:3px">${esc(c.address)}</div>
       <div style="font-size:11px;color:#64748b;margin-top:2px">Son Ziyaret: ${esc(c.lastVisit || "-")}${c.days !== null ? ` (${c.days} gün önce)` : ""}</div>
-      <div class="pact">${visitMark(c) ? `<button type="button" class="pbtn undo" data-act="visit" data-key="${esc(c.uid)}">✓ Bugün gidildi · geri al</button>` : c.days === 0 ? `<span class="small" style="margin:0">✓ Bugün gidildi</span>` : `<button type="button" class="pbtn visit" data-act="visit" data-key="${esc(c.uid)}">✓ Ziyaret ettim</button>`}</div>
+      ${lastNote(c)}
+      <div class="pact">${visitMark(c) ? `<button type="button" class="pbtn undo" data-act="undo" data-key="${esc(c.uid)}">✓ Bugün gidildi · geri al</button>` : c.days === 0 ? `<span class="small" style="margin:0">✓ Bugün gidildi</span>` : `<button type="button" class="pbtn visit" data-act="visit" data-key="${esc(c.uid)}">✓ Ziyaret ettim</button>`}<button type="button" class="pbtn" data-act="hist" data-key="${esc(c.uid)}">Geçmiş ve plan</button></div>
       <div class="pact"><span class="small" style="margin:0">İşaretle:</span>
         ${[1, 2, 3].map(i => `<span class="mk${mk && (mk.c || 1) === i ? " sel" : ""}" style="background:${MARK_COLORS[i].c}" title="${MARK_COLORS[i].n}" data-act="mark" data-c="${i}" data-key="${esc(c.uid)}"></span>`).join("")}
         <button type="button" class="pbtn ban" data-act="ban" data-key="${esc(c.uid)}">Banla</button>
@@ -1901,20 +2153,21 @@ function renderMarkers(fit = true) {
   if (focus) show.sort((a, b) => route.ids.includes(a[0].id) - route.ids.includes(b[0].id));
   for (const [g, m] of show) {
     const approx = g.status === "approx", bad = !g.coords, mc = m.find(markOf), marked = !!mc, b = domBucket(m);
-    const r = pinSize() + (m.length > 1 ? 1 : 0) + (marked ? 1 : 0);
+    const r = pinSize() + (m.length > 1 ? 1 : 0) + (marked ? 1 : 0) + (m.some(isDue) ? 1.5 : 0);
     // Farklı adresler tam aynı noktaya düştüyse (ör. yalnızca cadde bulunduysa) üst üste binmesin, yan yana açılsın
     const same = at.get(pos(g)), n = same.length, i = same.indexOf(g);
     const ring = n < 2 ? 0 : (pinSize() + 2) / Math.sin(Math.PI / n), ang = Math.PI + 2 * Math.PI * i / n;
     const dx = Math.round(ring * Math.cos(ang)), dy = Math.round(ring * Math.sin(ang));
     const marker = new LetterPin([xy(g).lat, xy(g).lng], {
-      gid: g.id, fade: focus && !route.ids.includes(g.id),
+      due: m.some(isDue), gid: g.id, fade: focus && !route.ids.includes(g.id),
       radius: r, dx, dy, letter: userOf(g.owner).letter, count: m.length, fillColor: bad ? "#000" : b.color,
       mark: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : "", color: approx ? "#202124" : "#fff", weight: approx ? 1.5 : 1.8, dash: approx
     });
     marker.on("click", () => openPopup(marker, g, m, failed.get(g)));
     marker.addTo(layer);
   }
-  if (sheetTab === "near") renderSheet();
+  renderPlanCount();
+  if (sheetTab === "near" || sheetTab === "plan") renderSheet();
   if (fit === true && show.length) map.fitBounds(show.map(([g]) => [xy(g).lat, xy(g).lng]), { paddingTopLeft: [40, 130], paddingBottomRight: [60, 40], maxZoom: 14 });
 }
 
@@ -1981,8 +2234,9 @@ function renderDropdown(filter = "") {
   dd.classList.add("open");
 }
 async function prepare(ds) {
+  await Promise.all([loadMarks(ds), loadPending(ds), loadVisits(ds), loadKv(ds)]);
+  applyAdded(ds);
   ds.groups = buildGroups(ds);
-  await Promise.all([loadMarks(ds), loadPending(ds), loadVisits(ds)]);
   applyFixes(ds);
   applyVisits(ds);
 }
@@ -2014,9 +2268,9 @@ const dropDraft = o => { try { localStorage.removeItem(draftKey(o)); } catch {} 
 const keepDraft = ds => lsSet(draftKey(ds.owner), JSON.stringify({ v: 2, uploadedAt: ds.uploadedAt, firms: firmsJson(ds) }));
 // Uygulamaya geri dönüldüğünde (ve açıkken dakikada bir) başka cihazdan kaydedilen değişiklikleri al
 let lastSync = 0, syncSig = "", busy = 0;
-const sigOf = d => [d.uploadedAt, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length, Object.values(d.fixes).map(f => f.at || "").sort().pop(), Object.values(d.visits).map(f => f.at || "").sort().pop()].join(",");
+const sigOf = d => [d.uploadedAt, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length, Object.values(d.fixes).map(f => f.at || "").sort().pop(), ...["visits", ...KINDS].map(k => Object.values(d[k]).map(f => f.at || "").sort().pop())].join(",");
 // Firebase'de bekleyen (anahtarsız telefondan gelen) değişiklikler
-const dbSig = async () => (dbOn() ? JSON.stringify(await Promise.all(["fixes", "visits"].map(p => dbGet(p).catch(() => 0)))) : "");
+const dbSig = async () => (dbOn() ? JSON.stringify(await Promise.all(["fixes", "visits", ...KINDS].map(p => dbGet(p).catch(() => 0)))) : "");
 async function checkSync() {
   const idle = () => currentUser && !busy && !fixId && !document.hidden && !(map && curPopup && map.hasLayer(curPopup));
   if (!idle() || Date.now() - lastSync < 30000) return;
@@ -2075,8 +2329,8 @@ async function openUser(rawQuery, quiet) {
   say(msg);
   for (const o of OWNERS) {
     const ds = DS[o];
-    if (canSave() && Object.keys(ds.pending).length + Object.keys(ds.pendV).length) {
-      try { const n = Object.keys(ds.pending).length + Object.keys(ds.pendV).length; await pushPending(ds); if (id !== runId) return; say(msg = `✔ Bu cihazda bekleyen ${n} değişiklik kaydedildi.`); } catch {}
+    if (canSave() && hasPending(ds)) {
+      try { const n = hasPending(ds); await pushPending(ds); if (id !== runId) return; say(msg = `✔ Bu cihazda bekleyen ${n} değişiklik kaydedildi.`); } catch {}
     }
     if (id !== runId) return;
     if (ds.groups.some(isPending)) {
@@ -2130,7 +2384,7 @@ async function adminProcess() {
     const prev = new Map(old[o].recs.map(r => [r.code, r])), codes = new Set(p.by[o].map(r => r.code));
     let nNew = 0, nChg = 0;
     for (const r of p.by[o]) { const x = prev.get(r.code); if (!x) nNew++; else if (!sameVisit(x.lastVisit, r.lastVisit)) nChg++; }
-    const nGone = merge ? 0 : old[o].recs.filter(x => !codes.has(x.code)).length;
+    const nGone = merge ? 0 : old[o].recs.filter(x => !codes.has(x.code) && !(old[o].added[x.code] && !old[o].added[x.code].del)).length;
     info[o] = `${first(o)}: ${p.by[o].length} firma (${nNew} yeni, ${nChg} ziyaret tarihi değişen${nGone ? `, ${nGone} listeden çıkan` : ""})`;
   }
   if (!confirm(`${owners.map(o => info[o]).join("\n")}${p.badCodes ? `\n\n⚠ DİKKAT: ${p.badCodes} firma yüklenmeyecek, çünkü kodu yalnızca rakamlardan oluşmuyor.` : ""}${p.skipped.length ? `\n${p.skipped.length} satırda uyarı var, ilk uyarı: ${p.skipped[0]}. Tamamı menünün altında.` : ""}\n\n${merge ? "Mevcut listeye eklenecek." : "Yukarıdaki kullanıcıların mevcut listesi tamamen bu veriyle değişecek."} Devam edilsin mi?`)) { say("Yükleme iptal edildi."); return; }
@@ -2200,6 +2454,7 @@ async function retryFailed() {
 let fixId = null;
 function cancelFix() { fixId = null; hideToast(); if (map) { map.off("click", onFixClick); map.getContainer().style.cursor = ""; } }
 async function onFixClick(e) {
+  if (fixId === NEW) { setTimeout(cancelFix, 0); await sleep(10); openAdd(e.latlng.lat, e.latlng.lng); return; }
   const g = groups.find(x => x.id === fixId);
   if (!g) { cancelFix(); return; }
   const lat = +e.latlng.lat.toFixed(6), lng = +e.latlng.lng.toFixed(6);
@@ -2312,7 +2567,9 @@ document.addEventListener("click", e => {
   if (!b || b.tagName === "INPUT") return;
   if (b.dataset.act === "mark") { setMark(b.dataset.key, +b.dataset.c || 1); if (curPopup && curPopup._render) curPopup._render(); renderMarkers(false); }
   else if (b.dataset.act === "ban") banFirm(b.dataset.key);
-  else if (b.dataset.act === "visit") toggleVisit(b.dataset.key);
+  else if (b.dataset.act === "visit") openFirm(b.dataset.key, "visit");
+  else if (b.dataset.act === "hist") openFirm(b.dataset.key, "hist");
+  else if (b.dataset.act === "undo") toggleVisit(b.dataset.key);
   else if (b.dataset.act === "route") { e.preventDefault(); toggleStop(b.dataset.key); }
 });
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.act === "note") setNote(t.dataset.key, t.value); });
@@ -2355,12 +2612,13 @@ function renderFormatHelp() {
     : `101;Örnek Firma A;Büyükdere Cad No 185 Şişli İstanbul;${ago(7)}\n102;Örnek Firma B;Bağdat Cad No 342 Kadıköy İstanbul;`;
 }
 
-$("mapBtns").addEventListener("click", e => { const b = e.target.closest("[data-mb]"); if (!b || !currentUser) { if (b) { drawer(true); say("Önce adınızı seçin."); } return; } if (b.dataset.mb === "me") locate(); else if (b.dataset.mb === "route") { if (sheetTab === "route") closeSheet(); else openSheet("route"); } else openReport(); });
+$("mapBtns").addEventListener("click", e => { const b = e.target.closest("[data-mb]"); if (!b || !currentUser) { if (b) { drawer(true); say("Önce adınızı seçin."); } return; } if (b.dataset.mb === "me") locate(); else if (b.dataset.mb === "route") { if (sheetTab === "route") closeSheet(); else openSheet("route"); } else if (b.dataset.mb === "plan") { if (sheetTab === "plan") closeSheet(); else openSheet("plan"); } else openReport(); });
 $("sheet").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
   const d = b.dataset;
-  if (d.tab) { openSheet(d.tab); } else if (d.close) closeSheet(); else if (d.go) focusGroup(d.go); else if (d.stop) toggleStop(d.stop);
+  if (d.suggest) { suggestRoute(); return; }
+  if (d.tab) { sheetTab = d.tab; renderSheet(); } else if (d.close) closeSheet(); else if (d.go) focusGroup(d.go); else if (d.stop) toggleStop(d.stop);
   else if (d.up) moveStop(d.up, -1); else if (d.down) moveStop(d.down, 1); else if (d.sort) sortRoute(); else if (d.fit) fitRoute(); else if (d.locate) locate();
   else if (d.clear && confirm("Rotadaki bütün duraklar kaldırılsın mı?")) { route.ids = []; saveRoute(); }
 });
@@ -2369,9 +2627,37 @@ $("xlsxBtn").addEventListener("click", downloadExcel);
 $("sumClose").addEventListener("click", () => $("sumModal").classList.remove("open"));
 $("sumModal").addEventListener("click", e => {
   if (e.target === $("sumModal")) { $("sumModal").classList.remove("open"); return; }
+  const b = e.target.closest("button");
+  if (b && b.dataset.view) { sumView = b.dataset.view; renderReport(); return; }
+  if (b && b.dataset.wk) { weekOff = Math.min(0, weekOff + +b.dataset.wk); renderReport(); return; }
+  if (b && b.dataset.wx) { downloadWeek(); return; }
   const o = e.target.closest("[data-sum]"), t = e.target.closest("[data-dist]");
   if (o) { sumOwner = o.dataset.sum; renderReport(); }
   if (t) { $("sumModal").classList.remove("open"); $("searchInput").value = DIST[t.dataset.dist]; searchLook(); renderMarkers(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "sugN") sugN = +e.target.value; });
+$("addBtn").addEventListener("click", startAdd);
+$("firmClose").addEventListener("click", closeFirm);
+$("firmModal").addEventListener("click", e => {
+  if (e.target === $("firmModal")) { if (firmMode === "hist") closeFirm(); return; }   // yazılan not yanlışlıkla kaybolmasın
+  const b = e.target.closest("button"), r = recByUid(firmUid);
+  if (!b) return;
+  const d = b.dataset, next = () => fromIso($("fNext").value);
+  if (d.q) { $("fNext").value = plusDays(+d.q); return; }
+  if (d.del) { if (confirm("Bu ziyaret kaydı silinsin mi?")) removeLog(firmUid, d.del).then(() => firmMode === "hist" && renderFirm()), renderFirm(); return; }
+  if (d.f === "add") submitAdd();
+  else if (d.f === "visit") openFirm(firmUid, "visit");
+  else if (d.f === "save") {
+    const day = fromIso($("fDate").value), dd = parseDate(day);
+    if (!dd || dd > day0()) { toast("Ziyaret tarihi bugün veya daha önce olmalı."); return; }
+    const uid = firmUid, v = { d: day, n: $("fNote").value, next: next(), nn: $("fNextNote").value };
+    closeFirm(); saveVisit(uid, v);
+  } else if (d.f === "plan" || d.f === "noplan") {
+    const dt = d.f === "plan" ? next() : "";
+    if (d.f === "plan" && !dt) { toast("Önce bir tarih seçin."); return; }
+    const note = $("fNextNote").value.trim();
+    closeFirm(); commitKv(DS[r.owner], [["plan", r.code, { d: dt, n: dt ? note : "" }]], dt ? `${r.name}: sonraki ziyaret ${dt}` : "Plan kaldırıldı");
+  } else if (d.f === "delfirm" && confirm(`"${r.name}" listeden silinsin mi?`)) { closeFirm(); map.closePopup(); commitKv(DS[r.owner], [["added", r.code, { ...DS[r.owner].kv.added[r.code], del: true }]], `${r.name} silindi`); }
 });
 async function testServices() {
   const t = async u => { try { const r = await fetch(u); return r.ok ? "çalışıyor" : "HTTP " + r.status; } catch { return "ERİŞİLEMİYOR"; } };
