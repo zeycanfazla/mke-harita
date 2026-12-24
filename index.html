@@ -228,6 +228,9 @@ input[type=checkbox]{accent-color:#a95dcb}
 #listDel{background:#d93025;color:#fff}#listDel:disabled{background:#f1f3f4;color:#80868b}
 .ask #askText{font-size:14px;line-height:1.5;color:#3c4043;white-space:pre-line;margin:10px 0 14px;max-height:58vh;overflow:auto}#askText:has(h4){white-space:normal}#askText h4{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#202124;margin:12px 0 6px}#askText h4 .own{margin:0}
 .ur{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid #f1f3f4}.ur b{min-width:34px;text-align:right;font-size:16px;color:#7b3a9b}.ur.bad b{color:#d93025}.uback{background:#f8f0fb;border-radius:12px;padding:10px 12px;margin:8px 0}.uback b{font-weight:500;color:#202124}.uback ul{margin:6px 0 0;padding-left:18px}.uback small{display:block;color:#5f6368}.uw{background:#fef7e0;border-radius:10px;padding:8px 10px;margin:0 0 8px!important;font-size:13px}
+/* Bilgisayarda arayüz %80 boyutta; telefonda düğmeler parmakla basılacak boyda kalır */
+@media(min-width:901px) and (pointer:fine){#topbar,#sidebar,#mapBtns,#sheet,#toast,.modal-card,.leaflet-control,.leaflet-popup-content-wrapper,.leaflet-popup-close-button,.sea{zoom:.8}
+#sheet{max-height:min(720px,calc(125vh - 130px))}.modal-card{max-height:112vh}.lcard{height:106vh}}
 </style>
 </head>
 <body>
@@ -1722,9 +1725,9 @@ let drag = null, dragEnd = 0;
 function dragStart(e) {
   const row = e.target.closest("#sheetBody .srow[data-id]"), grip = e.target.closest(".grip");
   if (!row || drag || e.button || !e.isPrimary || (!grip && (e.pointerType !== "mouse" || e.target.closest(".ico")))) return;
-  const box = $("sheetBody"), rows = [...box.querySelectorAll(".srow[data-id]")], base = box.scrollTop;
-  drag = { row, box, rows, id: row.dataset.id, pid: e.pointerId, y0: e.clientY, y: e.clientY, s0: base, from: rows.indexOf(row), on: false,
-    at: rows.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + base, h: b.height }; }) };
+  const box = $("sheetBody"), rows = [...box.querySelectorAll(".srow[data-id]")], base = box.scrollTop, z = row.getBoundingClientRect().height / row.offsetHeight || 1;   // z: bilgisayardaki %80 küçültme
+  drag = { row, box, rows, id: row.dataset.id, pid: e.pointerId, z, y0: e.clientY / z, y: e.clientY / z, s0: base, from: rows.indexOf(row), on: false,
+    at: rows.map(r => { const b = r.getBoundingClientRect(); return { top: b.top / z + base, h: b.height / z }; }) };
   drag.to = drag.from;
   if (grip) { e.preventDefault(); dragOn(); }
 }
@@ -1733,7 +1736,7 @@ function dragOn() {
   try { drag.row.setPointerCapture(drag.pid); } catch {}
   const tick = () => {   // kenara yaklaşınca liste kendiliğinden kayar
     if (!drag) return;
-    const b = drag.box.getBoundingClientRect(), v = drag.y < b.top + 36 ? -7 : drag.y > b.bottom - 36 ? 7 : 0, o = drag.box.scrollTop, last = drag.at[drag.at.length - 1];
+    const q = drag.box.getBoundingClientRect(), b = { top: q.top / drag.z, bottom: q.bottom / drag.z }, v = drag.y < b.top + 36 ? -7 : drag.y > b.bottom - 36 ? 7 : 0, o = drag.box.scrollTop, last = drag.at[drag.at.length - 1];
     if (v && (v < 0 ? o + b.top > drag.at[0].top - 20 : o + b.bottom < last.top + last.h + 20)) { drag.box.scrollTop = o + v; if (drag.box.scrollTop !== o) dragPaint(); }
     drag.raf = requestAnimationFrame(tick);
   };
@@ -1748,7 +1751,7 @@ function dragPaint() {
 }
 function dragMove(e) {
   if (!drag || e.pointerId !== drag.pid) return;
-  drag.y = e.clientY;
+  drag.y = e.clientY / drag.z;
   if (!drag.on) { if (Math.abs(drag.y - drag.y0) < 6) return; dragOn(); }
   dragPaint();
 }
