@@ -18,6 +18,8 @@ export function merge(a = {}, b = {}) {
 export function message(doc, pend, today) {
   const plan = merge(doc.plan, pend.plan), added = merge(doc.added, pend.added), firms = new Map((doc.firms || []).map(f => [f.code, f]));
   for (const x of Object.values(added)) { if (x.del) firms.delete(x.code); else if (!firms.has(x.code)) firms.set(x.code, x); }
+  // Anahtarsız telefondan silinmiş, dosyaya henüz geçmemiş firmalar
+  for (const [code, x] of Object.entries(pend.del || {})) if (x && x.op !== "geri" && String(x.at || "") > String(doc.uploadedAt || "") && String(x.at || "") > String(((doc.del || {})[code] || {}).at || "")) firms.delete(code);
   const banned = new Set((doc.bans || []).map(b => b.code)), t = num(today), due = [];
   let late = 0;
   for (const [code, p] of Object.entries(plan)) {
@@ -49,7 +51,7 @@ async function main() {
   const all = (await db("push")) || {};
   for (const user of ["zeycan.fazla1", "ilayda.mazi1"]) {
     const k = fbKey(user), subs = Object.entries(all[k] || {}), doc = read(`data/${user}.json`) || {};
-    const pend = { plan: await db(`plan/${k}`), added: await db(`added/${k}`) };
+    const pend = { plan: await db(`plan/${k}`), added: await db(`added/${k}`), del: await db(`del/${k}`) };
     const msg = message(doc, pend, today) || (test ? { title: "MKE deneme bildirimi", body: "Bildirimler çalışıyor. Bugün için planlı ziyaret yok." } : null);
     console.log(user, "cihaz:", subs.length, "mesaj:", msg ? "var" : "yok");
     if (!msg) continue;

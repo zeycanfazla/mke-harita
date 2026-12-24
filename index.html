@@ -224,7 +224,8 @@ input[type=checkbox]{accent-color:#a95dcb}
 .ftime{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px;color:#3c4043}.ftime span{flex:1}.ftime select{width:76px;margin:0}
 .lcard{display:flex;flex-direction:column;max-width:620px;height:86vh;overflow:hidden}#listChips{flex-wrap:wrap;margin:10px 0 4px}#listBody{flex:1;overflow-y:auto;min-height:0}
 .lrow{display:flex;align-items:center;gap:10px;margin:0;padding:9px 2px;border-bottom:1px solid #f1f3f4;font-weight:400;cursor:pointer}.lrow input{width:19px;height:19px;flex:none;margin:0;accent-color:#a95dcb}.lrow .own{margin:0;flex:none}.lt{flex:1;min-width:0}.lt b{display:block;font-size:13px;font-weight:500;color:#202124}.lt small{display:block;font-size:12px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lt em{font-style:normal;font-size:11px;color:#c5221f}.lall{font-weight:500;font-size:13px}
-#listDel{flex:none;border-radius:18px;padding:11px;margin:10px 0 0;background:#d93025;color:#fff}#listDel:disabled{background:#f1f3f4;color:#80868b}
+.ltabs{display:flex;gap:4px;background:#f1f3f4;border-radius:18px;padding:3px;margin-top:10px}.ltabs button{flex:1;margin:0;padding:8px;border-radius:15px;background:none;color:#5f6368;font-size:13px;font-weight:500}.ltabs button.on{background:#fff;color:#7b3a9b;box-shadow:0 1px 3px rgba(60,64,67,.3)}.lt small.when{color:#7b3a9b}.lbtns{display:flex;gap:8px;margin:10px 0 0;flex:none}.lbtns button{flex:1;margin:0;border-radius:18px;padding:11px}#listBack:disabled{background:#f1f3f4;color:#80868b}
+#listDel{background:#d93025;color:#fff}#listDel:disabled{background:#f1f3f4;color:#80868b}
 .ask #askText{font-size:14px;line-height:1.5;color:#3c4043;white-space:pre-line;margin:10px 0 14px;max-height:58vh;overflow:auto}#askText:has(h4){white-space:normal}#askText h4{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#202124;margin:12px 0 6px}#askText h4 .own{margin:0}
 .ur{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid #f1f3f4}.ur b{min-width:34px;text-align:right;font-size:16px;color:#7b3a9b}.ur.bad b{color:#d93025}.uback{background:#f8f0fb;border-radius:12px;padding:10px 12px;margin:8px 0}.uback b{font-weight:500;color:#202124}.uback ul{margin:6px 0 0;padding-left:18px}.uback small{display:block;color:#5f6368}.uw{background:#fef7e0;border-radius:10px;padding:8px 10px;margin:0 0 8px!important;font-size:13px}
 </style>
@@ -252,6 +253,7 @@ input[type=checkbox]{accent-color:#a95dcb}
   <button id="outBtn" type="button" class="secondary">İstanbul dışı firmalar</button>
   <button id="addBtn" type="button" class="secondary">+ Haritadan yeni firma ekle</button>
   <button id="listBtn" type="button" class="secondary">Firma listesi ve silme</button>
+  <button id="trashBtn" type="button" class="secondary">Silinen firmalar</button>
   <button id="pushBtn" type="button" class="secondary">Bu cihazda sabah bildirimini aç</button>
   <div class="box" id="pushInfo"></div>
 
@@ -316,7 +318,7 @@ input[type=checkbox]{accent-color:#a95dcb}
 <div class="modal" id="askModal" style="z-index:3500"><div class="modal-card ask" role="alertdialog" aria-labelledby="askTitle"><b id="askTitle"></b><div id="askText"></div><div class="row"><button id="askNo" type="button" class="secondary">Vazgeç</button><button id="askOk" type="button">Devam et</button></div></div></div>
 <div id="toast" role="status"><span id="toastText"></span><button id="toastCancel" type="button">İptal</button></div>
 <div class="modal" id="outModal"><div class="modal-card"><div class="modal-head"><b>İstanbul dışı firmalar</b><button id="outClose" type="button" class="secondary">Kapat</button></div><p class="hint">Haritada İstanbul ile Gebze, Çayırova ve Dilovası gösterilir. Diğer adresler burada il il listelenir.</p><input id="outSearch" type="text" placeholder="Firma, kod, adres veya il ara"><div class="chips" id="outChips" style="margin:10px 0 0"></div><div id="outBody"></div></div></div>
-<div class="modal" id="listModal"><div class="modal-card lcard"><div class="modal-head"><b>Firma listesi</b><button id="listClose" type="button" class="secondary">Kapat</button></div><input id="listSearch" type="text" placeholder="Firma, kod veya adres ara" style="margin-top:8px"><div class="chips" id="listChips"></div><label class="lrow lall"><input type="checkbox" id="listAll"><span id="listCount"></span></label><div id="listBody"></div><button id="listDel" type="button" disabled></button></div></div>
+<div class="modal" id="listModal"><div class="modal-card lcard"><div class="modal-head"><b>Firma listesi</b><button id="listClose" type="button" class="secondary">Kapat</button></div><div class="ltabs" id="listTabs"></div><input id="listSearch" type="text" placeholder="Firma, kod veya adres ara" style="margin-top:8px"><div class="chips" id="listChips"></div><label class="lrow lall"><input type="checkbox" id="listAll"><span id="listCount"></span></label><div id="listBody"></div><div class="lbtns"><button id="listBack" type="button" disabled></button><button id="listDel" type="button" disabled></button></div></div></div>
 <div class="modal" id="firmModal"><div class="modal-card narrow"><div class="modal-head"><b id="firmTitle"></b><button id="firmClose" type="button" class="secondary">Kapat</button></div><div id="firmBody"></div></div></div>
 <div class="modal" id="sumModal"><div class="modal-card"><div class="modal-head"><b>Ziyaret özeti</b><button id="sumClose" type="button" class="secondary">Kapat</button></div><div id="sumBody"></div></div></div>
 <div class="modal" id="banModal">
@@ -791,7 +793,7 @@ const CFG = { dbUrl: "" };
 const OWNERS = USERS.map(u => u.username);
 const userOf = o => USERS.find(u => u.username === o) || USERS[0];
 const first = o => userOf(o).label.split(" ")[0];
-const makeDs = (owner, d) => ({ owner, uploadedAt: d.uploadedAt || "", bans: new Map((d.bans || []).map(b => [b.k, b])), docFixes: d.fixes || {}, fixes: { ...(d.fixes || {}) }, pending: {}, docVisits: d.visits || {}, visits: { ...(d.visits || {}) }, pendV: {}, docK: { log: d.log || {}, plan: d.plan || {}, added: d.added || {} }, kv: { log: { ...(d.log || {}) }, plan: { ...(d.plan || {}) }, added: { ...(d.added || {}) } }, pendK: { log: {}, plan: {}, added: {} }, records: d.recs, groups: [], marks: {}, marksVer: "" });
+const makeDs = (owner, d) => ({ owner, uploadedAt: d.uploadedAt || "", trash: d.trash || [], bans: new Map((d.bans || []).map(b => [b.k, b])), docFixes: d.fixes || {}, fixes: { ...(d.fixes || {}) }, pending: {}, docVisits: d.visits || {}, visits: { ...(d.visits || {}) }, pendV: {}, doneDel: { ...(d.del || {}) }, docK: { log: d.log || {}, plan: d.plan || {}, added: d.added || {}, del: d.del || {} }, kv: { log: { ...(d.log || {}) }, plan: { ...(d.plan || {}) }, added: { ...(d.added || {}) }, del: { ...(d.del || {}) } }, pendK: { log: {}, plan: {}, added: {}, del: {} }, records: d.recs, groups: [], marks: {}, marksVer: "" });
 function syncAll() {
   const all = OWNERS.map(o => DS[o]).filter(Boolean);
   records = all.flatMap(d => d.records);
@@ -1277,7 +1279,7 @@ function ghMutate(name, change, message) {
 function normDoc(j) {
   if (Array.isArray(j)) j = { firms: j };
   j = j && typeof j === "object" ? j : {};
-  return { v: 2, uploadedAt: j.uploadedAt || "", bans: (Array.isArray(j.bans) ? j.bans : []).filter(b => b && b.k), fixes: j.fixes && typeof j.fixes === "object" ? j.fixes : {}, visits: j.visits && typeof j.visits === "object" ? j.visits : {}, ...Object.fromEntries(["log", "plan", "added"].map(k => [k, j[k] && typeof j[k] === "object" ? j[k] : {}])), firms: Array.isArray(j.firms) ? j.firms : [] };
+  return { v: 2, uploadedAt: j.uploadedAt || "", bans: (Array.isArray(j.bans) ? j.bans : []).filter(b => b && b.k), fixes: j.fixes && typeof j.fixes === "object" ? j.fixes : {}, visits: j.visits && typeof j.visits === "object" ? j.visits : {}, ...Object.fromEntries(["log", "plan", "added", "del"].map(k => [k, j[k] && typeof j[k] === "object" ? j[k] : {}])), trash: (Array.isArray(j.trash) ? j.trash : []).filter(t => t && t.id && t.f), firms: Array.isArray(j.firms) ? j.firms : [] };
 }
 const saveDoc = (owner, change, msg) => ghMutate(owner + ".json", j => { const d = normDoc(j); change(d); return d; }, msg);
 
@@ -1301,7 +1303,7 @@ async function loadDoc(owner, strict) {
     } catch { bad = true; }
   }
   const d = normDoc(j);
-  return { uploadedAt: d.uploadedAt, bans: d.bans, fixes: d.fixes, visits: d.visits, log: d.log, plan: d.plan, added: d.added, recs: recsFromJson(d.firms), bad };
+  return { uploadedAt: d.uploadedAt, bans: d.bans, fixes: d.fixes, visits: d.visits, log: d.log, plan: d.plan, added: d.added, del: d.del, trash: d.trash, recs: recsFromJson(d.firms), bad };
 }
 
 const coordJson = g => (g && g.coords
@@ -1321,10 +1323,13 @@ async function saveUpload(ds) {
   const d = await saveDoc(ds.owner, d => {
     d.uploadedAt = ds.uploadedAt;
     d.bans = fixBans(d.bans, ds.records).bans;
+    const before = d.firms;
     d.firms = firmsJson(ds);
     putFixes(d, ds.fixes);
     putKv(d, ds.kv);
     putVisits(d, ds.visits);
+    putDel(d, ds.kv.del);
+    trashDropped(d, before, new Date().toISOString());
   }, `Veri güncelleme: ${ds.owner} (${ds.records.length} firma)`);
   dropDraft(ds.owner);
   absorb(ds, d);
@@ -1345,6 +1350,8 @@ async function saveCoords(ds) {
 function absorb(ds, d) {
   ds.bans = new Map(d.bans.map(b => [b.k, b]));
   for (const r of ds.records) r.banned = ds.bans.has(r.idk);
+  ds.trash = d.trash;
+  ds.doneDel = { ...d.del };
   ds.docFixes = d.fixes;
   for (const [k, f] of Object.entries(d.fixes)) if (newer(f, ds.fixes[k])) ds.fixes[k] = f;
   dropPending(ds, d.fixes);
@@ -1408,18 +1415,23 @@ function applyVisit(f, x) {
 }
 function applyVisits(ds) { for (const r of ds.records) if (ds.visits[r.code]) { applyVisit(r, ds.visits[r.code]); Object.assign(r, computeBucket(r.lastVisit)); } }
 function putVisits(d, vs) {
-  for (const [k, v] of Object.entries(vs)) if (newer(v, d.visits[k])) d.visits[k] = v;
+  for (const [k, v] of Object.entries(vs)) if (newer(v, d.visits[k]) && !beforeDel(d.del, "visits", k, v)) d.visits[k] = v;
   for (const f of d.firms) applyVisit(f, d.visits[f.code]);
 }
 async function loadVisits(ds) {
-  const add = src => { for (const [k, v] of Object.entries(src || {})) if (v && v.d && newer(v, ds.docVisits[k]) && newer(v, ds.pendV[k])) ds.pendV[k] = v; };
+  const add = src => { for (const [k, v] of Object.entries(src || {})) if (v && v.d && !beforeDel(ds.docK.del, "visits", k, v) && newer(v, ds.docVisits[k]) && newer(v, ds.pendV[k])) ds.pendV[k] = v; };
   add(readLs(visitLocalKey(ds.owner)));
-  if (dbOn()) { try { add(await dbGet(visitDbPath(ds.owner))); } catch {} }
+  if (dbOn()) try {
+    const mine = { ...ds.pendV }, far = (await dbGet(visitDbPath(ds.owner))) || {};
+    add(far);
+    const up = Object.fromEntries(Object.entries(mine).filter(([k, v]) => newer(v, far[k])));
+    if (!canSave() && Object.keys(up).length) dbPatch(visitDbPath(ds.owner), up).catch(() => {});
+  } catch {}
   for (const [k, v] of Object.entries(ds.pendV)) if (newer(v, ds.visits[k])) ds.visits[k] = v;
 }
 const writeVisits = ds => lsSet(visitLocalKey(ds.owner), JSON.stringify(ds.pendV));
 function dropVisits(ds, saved) {
-  for (const k of Object.keys(ds.pendV)) if (saved[k] && !newer(ds.pendV[k], saved[k])) {
+  for (const k of Object.keys(ds.pendV)) if ((saved[k] && !newer(ds.pendV[k], saved[k])) || beforeDel(ds.doneDel, "visits", k, ds.pendV[k])) {
     delete ds.pendV[k];
     if (dbOn()) dbSet(visitDbPath(ds.owner, k), null).catch(() => {});
   }
@@ -1428,22 +1440,30 @@ function dropVisits(ds, saved) {
 
 /* ================== NOT / GEÇMİŞ / PLAN / YENİ FİRMA ================== */
 // Veri dosyasında: log (ziyaret kayıtları), plan (sonraki ziyaret), added (haritadan eklenen firmalar). Her kayıtta "at" en yenisi geçerlidir.
-const KINDS = ["log", "plan", "added"], ADDED = "Haritadan eklendi";
+// "del": firma silme / geri getirme / kalıcı silme işlemleri; anahtar firma kodudur (bkz. runDel)
+const KINDS = ["log", "plan", "added", "del"], ADDED = "Haritadan eklendi";
 const kvLocal = (kind, o) => `ist_${kind}_${o}`, kvDb = (kind, o, k) => `${kind}/${encodeURIComponent(fbKey(o))}${k ? "/" + encodeURIComponent(k) : ""}`;
 const day0 = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
 const fromIso = s => (/^\d{4}-\d\d-\d\d$/.test(s || "") ? s.split("-").reverse().join(".") : ""), toIso = s => { const d = parseDate(s); return d ? fmtDate(d) : ""; };
 async function loadKv(ds) {
   await Promise.all(KINDS.map(async kind => {
-    const add = src => { for (const [k, v] of Object.entries(src || {})) if (v && v.at && newer(v, ds.docK[kind][k]) && newer(v, ds.pendK[kind][k])) ds.pendK[kind][k] = v; };
+    const add = src => { for (const [k, v] of Object.entries(src || {})) if (v && v.at && !beforeDel(ds.docK.del, kind, k, v) && newer(v, ds.docK[kind][k]) && newer(v, ds.pendK[kind][k])) ds.pendK[kind][k] = v; };
     add(readLs(kvLocal(kind, ds.owner)));
-    if (dbOn()) { try { add(await dbGet(kvDb(kind, ds.owner))); } catch {} }
+    if (dbOn()) try {
+      const mine = { ...ds.pendK[kind] }, far = (await dbGet(kvDb(kind, ds.owner))) || {};
+      add(far);
+      const up = Object.fromEntries(Object.entries(mine).filter(([k, v]) => newer(v, far[k])));
+      if (!canSave() && Object.keys(up).length) dbPatch(kvDb(kind, ds.owner), up).catch(() => {});
+    } catch {}
     for (const [k, v] of Object.entries(ds.pendK[kind])) if (newer(v, ds.kv[kind][k])) ds.kv[kind][k] = v;
   }));
 }
+// Firma silinmeden önce yapılmış ve silmeyle birlikte silinenlere taşınmış kayıt yeniden eklenmesin
+const beforeDel = (del, kind, k, v) => { const x = kind !== "del" && del[kind === "log" ? v.c : k]; return !!x && String(x.at) >= String(v.at); };
 const writeKv = ds => KINDS.forEach(kind => lsSet(kvLocal(kind, ds.owner), JSON.stringify(ds.pendK[kind])));
 const addedFirm = x => ({ code: x.code, name: x.name, address: x.address, lastVisit: "", lat: x.lat, lng: x.lng, quality: "manual", matchedAddress: ADDED, reason: "" });
 function putKv(d, src) {
-  for (const kind of KINDS) for (const [k, v] of Object.entries(src[kind])) if (newer(v, d[kind][k])) {
+  for (const kind of KINDS) if (kind !== "del") for (const [k, v] of Object.entries(src[kind])) if (newer(v, d[kind][k]) && !beforeDel(d.del, kind, k, v)) {
     d[kind][k] = v;
     if (kind === "added" && v.del) d.firms = d.firms.filter(f => f.code !== k);
   }
@@ -1458,11 +1478,14 @@ function applyAdded(ds) {
   }
 }
 function absorbKv(ds, d) {
+  ds.doneDel = { ...d.del };
+  const sent = {};
   for (const kind of KINDS) {
     ds.docK[kind] = d[kind];
     for (const [k, v] of Object.entries(d[kind])) if (newer(v, ds.kv[kind][k])) ds.kv[kind][k] = v;
-    for (const k of Object.keys(ds.pendK[kind])) if (d[kind][k] && !newer(ds.pendK[kind][k], d[kind][k])) { delete ds.pendK[kind][k]; if (dbOn()) dbSet(kvDb(kind, ds.owner, k), null).catch(() => {}); }
+    for (const k of Object.keys(ds.pendK[kind])) if ((d[kind][k] && !newer(ds.pendK[kind][k], d[kind][k])) || beforeDel(d.del, kind, k, ds.pendK[kind][k])) { delete ds.pendK[kind][k]; if (kind === "del") sent[k] = null; else if (dbOn()) dbSet(kvDb(kind, ds.owner, k), null).catch(() => {}); }
   }
+  if (dbOn() && Object.keys(sent).length) dbPatch(kvDb("del", ds.owner), sent).catch(() => {});
   writeKv(ds);
 }
 // Firma eklenince/silinince grupları, bulunan konumları kaybetmeden yeniden kurar
@@ -2219,76 +2242,163 @@ function renderOut() {
 function openOut(q) { closeSheet(); drawer(false); $("outSearch").value = q || ""; renderOut(); $("outModal").classList.add("open"); }
 
 /* ================== FİRMA LİSTESİ VE SİLME ================== */
-let listOwner = "ALL", picked = new Set();   // picked: işaretlenen firmaların uid'leri
-const listRows = () => { const q = normText($("listSearch").value); return records.filter(r => (listOwner === "ALL" || r.owner === listOwner) && (!q || r._hay.includes(q))).sort((a, b) => a.name.localeCompare(b.name, "tr") || a.code.localeCompare(b.code)); };
+let listOwner = "ALL", listTab = "all", picked = new Set();   // picked: işaretlenen firmaların uid'leri
+const inOwner = o => listOwner === "ALL" || o === listOwner;
+const listRows = () => { const q = normText($("listSearch").value); return records.filter(r => inOwner(r.owner) && (!q || r._hay.includes(q))).sort((a, b) => a.name.localeCompare(b.name, "tr") || a.code.localeCompare(b.code)); };
+// Silinenler: dosyadaki "trash" kayıtları + anahtarsız telefondan silinen, haritadan eklenmiş firmalar
+const trashOf = o => {
+  const ds = DS[o]; if (!ds) return [];
+  const have = new Set(ds.trash.map(t => t.f.code)), live = new Set(ds.records.map(r => r.code));
+  return [...ds.trash, ...Object.values(ds.kv.added).filter(a => a.del && !a.hide && a.name && !have.has(a.code) && !live.has(a.code)).map(a => ({ id: "ek" + a.code, at: a.at, by: a.by, how: "sil", f: a }))]
+    .map(t => ({ ...t, owner: o, uid: o + "|" + t.id, live: live.has(t.f.code) }));
+};
+const trashRows = () => { const q = normText($("listSearch").value); return OWNERS.filter(inOwner).flatMap(trashOf).filter(t => !q || normText(`${t.f.code} ${t.f.name} ${t.f.address}`).includes(q)).sort((a, b) => String(b.at).localeCompare(String(a.at)) || a.f.name.localeCompare(b.f.name, "tr")); };
 const LIST_MAX = 300;
 function renderList() {
-  const rs = listRows(), on = rs.filter(r => picked.has(r.uid)).length;
+  const del = listTab === "trash", rs = del ? trashRows() : listRows(), on = rs.filter(r => picked.has(r.uid)).length, total = OWNERS.reduce((n, o) => n + trashOf(o).length, 0);
+  $("listTabs").innerHTML = [["all", "Firmalar"], ["trash", `Silinenler (${total})`]].map(([v, t]) => `<button type="button" class="${listTab === v ? "on" : ""}" data-lt="${v}" aria-pressed="${listTab === v}">${t}</button>`).join("");
   $("listChips").innerHTML = [["ALL", "İkisi birlikte"], ...OWNERS.map(o => [o, first(o)])].map(([v, t]) => `<button type="button" class="chip${listOwner === v ? " on" : ""}" data-lo="${v}" aria-pressed="${listOwner === v}">${esc(t)}</button>`).join("");
-  $("listBody").innerHTML = rs.slice(0, LIST_MAX).map(r => `<label class="lrow"><input type="checkbox" data-pick="${esc(r.uid)}"${picked.has(r.uid) ? " checked" : ""}><span class="own">${esc(userOf(r.owner).letter)}</span><span class="lt"><b>${esc(r.code)} - ${esc(r.name)}${r.banned ? ' <em>banlı</em>' : ""}</b><small>${esc(r.address)}</small></span></label>`).join("") +
-    (rs.length > LIST_MAX ? `<p class="hint">İlk ${LIST_MAX} firma gösteriliyor, diğerleri için arama yapın. "Tümünü seç" ${rs.length} firmanın hepsini seçer.</p>` : "") || `<p class="hint">${records.length ? "Aramaya uyan firma yok." : "Kayıtlı firma yok."}</p>`;
-  const a = $("listAll");
+  const row = (r, f, tag, extra) => `<label class="lrow"><input type="checkbox" data-pick="${esc(r.uid)}"${picked.has(r.uid) ? " checked" : ""}><span class="own">${esc(userOf(r.owner).letter)}</span><span class="lt"><b>${esc(f.code)} - ${esc(f.name)}${tag}</b><small>${esc(f.address)}</small>${extra}</span></label>`;
+  $("listBody").innerHTML = rs.slice(0, LIST_MAX).map(r => (del
+    ? row(r, r.f, r.live ? " <em>listede tekrar var</em>" : "", `<small class="when">${esc(trWhen(r.at))} · ${r.how === "liste" ? "yüklenen yeni listede yoktu" : `${esc(first(r.by))} sildi`}</small>`)
+    : row(r, r, r.banned ? " <em>banlı</em>" : "", ""))).join("") +
+    (rs.length > LIST_MAX ? `<p class="hint">İlk ${LIST_MAX} firma gösteriliyor, diğerleri için arama yapın. "Tümünü seç" ${rs.length} firmanın hepsini seçer.</p>` : "") ||
+    `<p class="hint">${del ? (total ? "Aramaya uyan silinmiş firma yok." : "Silinen firma yok. Sildiğiniz veya yeni yüklenen listede olmayan firmalar burada görünür.") : records.length ? "Aramaya uyan firma yok." : "Kayıtlı firma yok."}</p>`;
+  const a = $("listAll"), n = picked.size;
   a.checked = rs.length > 0 && on === rs.length; a.indeterminate = on > 0 && on < rs.length; a.disabled = !rs.length;
   $("listCount").textContent = `Tümünü seç (${rs.length})`;
-  $("listDel").textContent = picked.size ? `Seçilen ${picked.size} firmayı sil` : "Silmek için firma seçin"; $("listDel").disabled = !picked.size;
+  $("listBack").style.display = del ? "" : "none"; $("listBack").disabled = !n; $("listDel").disabled = !n;
+  $("listBack").textContent = n ? `Geri getir (${n})` : "Geri getir";
+  $("listDel").textContent = del ? (n ? `Kalıcı sil (${n})` : "Kalıcı sil") : n ? `Seçilen ${n} firmayı sil` : "Silmek için firma seçin";
 }
-function openList() { if (!currentUser) { say("Önce adınızı seçin."); return; } closeSheet(); drawer(false); picked = new Set(); $("listSearch").value = ""; renderList(); $("listModal").classList.add("open"); }
+const trWhen = s => { const d = new Date(s); return isNaN(d) ? "" : `${trDate(d)} ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`; };
+function openList(tab) { if (!currentUser) { say("Önce adınızı seçin."); return; } listTab = tab === "trash" ? "trash" : "all"; closeSheet(); drawer(false); picked = new Set(); $("listSearch").value = ""; renderList(); $("listModal").classList.add("open"); }
 
-// Firmaları ve onlara ait ziyaret, not, plan ve ban kayıtlarını dosyadan çıkarır; geri alınabilmesi için çıkardıklarını döndürür.
-// Kayıtlar kalsaydı, ileride aynı kodla gelen başka bir firmaya yapışırdı. Elle düzeltilen adres konumları kalır.
-function takeOut(d, codes, all) {
-  const out = { firms: d.firms.filter(f => codes.has(f.code)), bans: [], visits: {}, log: {}, plan: {}, added: {} }, at = new Date().toISOString();
+// Firmaları ve onlara ait ziyaret, not, plan ve ban kayıtlarını listeden çıkarıp dosyanın "trash" (silinenler) bölümüne taşır.
+// Kayıtlar yerinde kalsaydı, ileride aynı kodla gelen başka bir firmaya yapışırdı. Elle düzeltilen adres konumları kalır.
+function takeHistory(d, c) {
+  const t = { bans: d.bans.filter(b => b.code === c), log: {} };
+  d.bans = d.bans.filter(b => b.code !== c);
+  for (const k of ["visits", "plan"]) if (d[k][c]) { t[k] = d[k][c]; delete d[k][c]; }
+  for (const [k, v] of Object.entries(d.log)) if (v.c === c) { t.log[k] = v; delete d.log[k]; }
+  return t;
+}
+function takeOut(d, codes, at, by) {
+  for (const f of d.firms.filter(f => codes.has(f.code))) {
+    const c = f.code, t = { id: c + "@" + at, at, by, how: "sil", f, ...takeHistory(d, c) }, a = d.added[c];
+    if (a && !a.del) { t.added = a; d.added[c] = { ...a, del: true, by, at }; }
+    d.trash.push(t);
+  }
   d.firms = d.firms.filter(f => !codes.has(f.code));
-  const left = new Set(d.firms.map(f => f.code)), hit = c => codes.has(c) || (all && !left.has(c));
-  out.bans = d.bans.filter(b => hit(b.code)); d.bans = d.bans.filter(b => !hit(b.code));
-  for (const [kind, code] of [["visits", k => k], ["plan", k => k], ["log", (k, v) => v.c]]) for (const [k, v] of Object.entries(d[kind])) if (hit(code(k, v))) { out[kind][k] = v; delete d[kind][k]; }
-  for (const [k, v] of Object.entries(d.added)) if (!v.del && hit(k)) { out.added[k] = v; d.added[k] = { ...v, del: true, by: currentUser, at }; }
-  return out;
 }
-function putBack(d, out) {
-  const have = new Set(d.firms.map(f => f.code)), at = new Date().toISOString(), bans = new Set(d.bans.map(b => b.k));
-  d.firms.push(...out.firms.filter(f => !have.has(f.code)));
-  d.bans.push(...out.bans.filter(b => !bans.has(b.k)));
-  for (const kind of ["visits", "plan", "log"]) d[kind] = { ...out[kind], ...d[kind] };
-  for (const [k, v] of Object.entries(out.added)) d.added[k] = { ...v, at };
+// Yeni listede olmayan firmalar da silinenlerde görünür; geçmişleri yerinde durduğu için firma dönerse kaldığı yerden sürer
+function trashDropped(d, before, at) {
+  const now = new Set(d.firms.map(f => f.code)), gone = before.filter(f => !now.has(f.code)), g = new Set(gone.map(f => f.code));
+  d.trash = d.trash.filter(t => t.how !== "liste" || (!now.has(t.f.code) && !g.has(t.f.code)));
+  for (const f of gone) d.trash.push({ id: f.code + "@" + at, at, by: currentUser, how: "liste", f });
 }
-// Kaydedilen dosyayı ekrana hemen yansıtır (bütün sayfayı yeniden yüklemeden)
-async function showDoc(o, d) {
-  const ds = makeDs(o, { ...d, recs: recsFromJson(d.firms) });
-  await prepare(ds);
-  DS[o] = ds; syncAll();
+function putBack(d, ids, at, by) {
+  for (const id of ids) {
+    const t = d.trash.find(t => t.id === id), a = !t && id.startsWith("ek") && d.added[id.slice(2)];
+    if (a) { d.added[a.code] = { ...a, del: false, by, at }; if (!d.firms.some(f => f.code === a.code)) d.firms.push(addedFirm(a)); }
+    if (!t) continue;
+    const c = t.f.code;
+    if (!d.firms.some(f => f.code === c)) d.firms.push(t.f);
+    for (const b of t.bans || []) if (!d.bans.some(x => x.k === b.k)) d.bans.push(b);
+    for (const k of ["visits", "plan"]) if (t[k] && !d[k][c]) d[k][c] = t[k];
+    d.log = { ...t.log, ...d.log };
+    if (t.added) d.added[c] = { ...t.added, del: false, by, at };
+    d.trash = d.trash.filter(x => x !== t);
+  }
+}
+function purge(d, ids, at) {
+  for (const id of ids) {
+    const t = d.trash.find(t => t.id === id), c = t ? t.f.code : id.slice(2);
+    d.trash = d.trash.filter(x => x !== t);
+    if (d.firms.some(f => f.code === c)) continue;
+    if (!d.trash.some(x => x.f.code === c)) takeHistory(d, c);
+    if (d.added[c]) d.added[c] = { ...d.added[c], hide: true, at };
+  }
+}
+// Silme işlemleri de ziyaretler gibi çalışır: anahtar varsa doğrudan dosyaya, yoksa Firebase'e yazılır; anahtarlı bir cihaz açılınca dosyaya geçer.
+// Kayıt: { op: "sil" | "geri" | "kalici", ids, by, at, prev }. prev: aynı firmada henüz dosyaya geçmemiş önceki işlem; sırayla uygulanır.
+function runDel(d, k, v) {
+  if (!v || !v.at || !newer(v, d.del[k])) return;
+  if (v.prev) runDel(d, k, v.prev);
+  d.del[k] = { op: v.op, by: v.by, at: v.at };
+  if (v.op === "sil") { if (v.at > (d.uploadedAt || "")) takeOut(d, new Set([k]), v.at, v.by); }   // sonradan yüklenen listede varsa firma kalır
+  else if (v.op === "geri") putBack(d, v.ids || [], v.at, v.by);
+  else if (v.op === "kalici") purge(d, v.ids || [], v.at);
+}
+const putDel = (d, src) => { for (const [k, v] of Object.entries(src)) runDel(d, k, v); };
+// Aynı işlemi ekrandaki veriye uygular
+function localDel(ds, ops) {
+  if (!Object.keys(ops).length) return;
+  const d = { uploadedAt: ds.uploadedAt, firms: ds.records, bans: [...ds.bans.values()], visits: ds.visits, log: ds.kv.log, plan: ds.kv.plan, added: ds.kv.added, trash: ds.trash, del: ds.doneDel };
+  putDel(d, ops);
+  ds.records = d.firms.map(f => (f.bucketKey ? f : recsFromJson([f])[0]));
+  ds.bans = new Map(d.bans.map(b => [b.k, b]));
+  ds.kv.log = d.log; ds.trash = d.trash;
+}
+// ops: { kullanıcı: { kod: { op, ids } } }. Dönen: "" (yalnızca bu cihazda) veya kaydedildiği yer
+async function commitDel(ops) {
+  const at = new Date().toISOString();
+  let where = " ve kaydedildi.";
+  busy++;
+  try {
+    for (const [o, m] of Object.entries(ops)) {
+      const ds = DS[o], mine = {};
+      for (const g of ds.groups) for (const c of g.companies) Object.assign(c, coordJson(g));   // bulunan konumlar kaybolmasın
+      for (const [k, v] of Object.entries(m)) { const p = ds.pendK.del[k]; mine[k] = ds.pendK.del[k] = ds.kv.del[k] = { ...v, by: currentUser, at, ...(p ? { prev: p } : {}) }; }
+      localDel(ds, mine); writeKv(ds); rebuild(ds);
+    }
+    picked = new Set(); renderBanList(); refreshAll();
+    const ids = route.ids.filter(byId);
+    if (ids.length !== route.ids.length) { route.ids = ids; saveRoute(); }
+    if ($("listModal").classList.contains("open")) renderList();
+    for (const o of Object.keys(ops)) {
+      const ds = DS[o];
+      let ok = false;
+      if (canSave() && !readLs(draftKey(o)).uploadedAt) try { await pushPending(ds); ok = true; } catch {}
+      if (!ok && dbOn()) try { await dbPatch(kvDb("del", o), Object.fromEntries(Object.keys(ops[o]).map(k => [k, ds.pendK.del[k]]))); ok = true; where = " ve tüm cihazlara gönderildi."; } catch {}
+      if (!ok) where = "";
+    }
+  } finally { busy--; }
+  return where;
+}
+const delSay = (what, where) => (where ? "✔ " + what + where : `⚠ ${what}, ama şimdilik yalnızca bu cihazda. Bağlantı gelince uygulamayı yeniden açın, kendiliğinden gönderilir.`);
+function trashOps(op) {
+  const m = {};
+  let n = 0;
+  for (const o of OWNERS) for (const t of trashOf(o)) if (picked.has(t.uid)) { const x = ((m[o] = m[o] || {})[t.f.code] = m[o][t.f.code] || { op, ids: [] }); x.ids.push(t.id); n++; }
+  return { m, n };
+}
+async function restorePicked() {
+  const { m, n } = trashOps("geri");
+  if (!n) return;
+  toast("Geri getiriliyor...");
+  say(delSay(`${n} firma geri getirildi`, await commitDel(m)), true);
+}
+async function purgePicked() {
+  const { m, n } = trashOps("kalici");
+  if (!n) return;
+  if (!(await ask(n === 1 ? "Firma kalıcı silinsin mi?" : `${n} firma kalıcı silinsin mi?`, "Silinenler ekranından da kalkar. Ziyaret geçmişi ve notlarıyla birlikte buradan bir daha geri getirilemez.", "Kalıcı sil"))) return;
+  toast("Siliniyor...");
+  say(delSay(`${n} firma kalıcı olarak silindi`, await commitDel(m)), true);
 }
 async function deleteFirms(rs) {
   if (!rs.length) return;
-  if (!canSave()) { toast("Silmek için bu cihazda Kayıt ayarları bölümüne GitHub anahtarını girin."); return; }
-  const os = OWNERS.filter(o => rs.some(r => r.owner === o));
-  if (os.some(o => readLs(draftKey(o)).uploadedAt)) { toast("Bu cihazda henüz kaydedilmemiş bir liste var. Sayfayı yenileyip kaydedilmesini bekleyin."); return; }
-  const one = rs.length === 1 ? rs[0] : null;
-  if (!(await ask(one ? "Firma silinsin mi?" : `${rs.length} firma silinsin mi?`, `${one ? `${one.code} - ${one.name} (${first(one.owner)})` : os.map(o => `${first(o)}: ${rs.filter(r => r.owner === o).length} firma`).join("\n")}\n\n${one ? "Firmanın" : "Bu firmaların"} ziyaret geçmişi, notları ve planları da iki kullanıcı için silinir ve raporlardan çıkar.\n\nYükleyeceğiniz sonraki listede yine varsa tekrar haritaya gelir.`, "Sil"))) return;
+  const os = OWNERS.filter(o => rs.some(r => r.owner === o)), one = rs.length === 1 ? rs[0] : null;
+  if (!(await ask(one ? "Firma silinsin mi?" : `${rs.length} firma silinsin mi?`, `${one ? `${one.code} - ${one.name} (${first(one.owner)})` : os.map(o => `${first(o)}: ${rs.filter(r => r.owner === o).length} firma`).join("\n")}\n\n${one ? "Firmanın" : "Bu firmaların"} ziyaret geçmişi, notları ve planları da iki kullanıcı için kalkar ve raporlardan çıkar.\n\nİsterseniz sonra "Silinenler" ekranından geri getirebilirsiniz.\n\nYükleyeceğiniz sonraki listede yine varsa tekrar haritaya gelir.`, "Sil"))) return;
   $("listModal").classList.remove("open"); closeFirm(); if (map) map.closePopup();
-  busy++;
-  const gone = {}, what = one ? `${one.name} silindi.` : `${rs.length} firma silindi.`;
-  let err = "";
-  toast("Siliniyor...", false);
-  try {
-    for (const o of os) {
-      const ds = DS[o], codes = new Set(rs.filter(r => r.owner === o).map(r => r.code)), all = ds.records.every(r => codes.has(r.code));
-      if (hasPending(ds)) await pushPending(ds);
-      const d = await saveDoc(o, d => { gone[o] = takeOut(d, codes, all); }, `Firma silme: ${o} (${codes.size} firma)`);
-      runId++; await showDoc(o, d);
-    }
-  } catch (e) { err = e.message; }
-  finally { busy--; }
-  renderBanList(); refreshAll();
-  const ids = route.ids.filter(byId);
-  if (ids.length !== route.ids.length) { route.ids = ids; saveRoute(); }
-  if (err) { say("⚠ Silme tamamlanamadı: " + err, true); return; }
-  say(what);
-  toastUndo(what, async () => {
-    toast("Geri getiriliyor...");
-    try { for (const o of Object.keys(gone)) { const d = await saveDoc(o, d => putBack(d, gone[o]), `Silinen firmalar geri alındı: ${o}`); runId++; await showDoc(o, d); } renderBanList(); refreshAll(); say("✔ Silinen firmalar geri geldi.", true); }
-    catch (e) { say("⚠ Geri getirilemedi: " + e.message, true); }
-  });
+  toast("Siliniyor...");
+  const m = {};
+  for (const r of rs) (m[r.owner] = m[r.owner] || {})[r.code] = { op: "sil" };
+  const what = one ? `${one.name} silindi` : `${rs.length} firma silindi`, msg = delSay(what, await commitDel(m));
+  const back = {};
+  for (const [o, x] of Object.entries(m)) for (const c of Object.keys(x)) { const t = DS[o].trash.filter(t => t.f.code === c && t.how === "sil").pop(); if (t) (back[o] = back[o] || {})[c] = { op: "geri", ids: [t.id] }; }
+  say(msg);
+  toastUndo(msg, async () => { toast("Geri getiriliyor..."); say(delSay(one ? `${one.name} geri geldi` : "Silinen firmalar geri geldi", await commitDel(back)), true); });
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 15000);
 }
 
@@ -2472,7 +2582,7 @@ function applyFixes(ds) {
 async function pushPending(ds) {
   const fx = { ...ds.pending }, vs = { ...ds.pendV }, nf = Object.keys(fx).length, ks = Object.fromEntries(KINDS.map(k => [k, { ...ds.pendK[k] }])), na = Object.keys(ks.added).length, nk = Object.keys(ks.plan).length, nv = Object.keys(vs).length + Object.keys(ks.log).length;
   if (!hasPending(ds)) return;
-  absorb(ds, await saveDoc(ds.owner, d => { putKv(d, ks); putFixes(d, fx); putVisits(d, vs); }, `${nf ? "Adres düzeltme" : na ? "Yeni firma" : nv ? "Ziyaret" : nk ? "Plan" : "Değişiklik"}: ${ds.owner} (${currentUser})`));
+  absorb(ds, await saveDoc(ds.owner, d => { putKv(d, ks); putFixes(d, fx); putVisits(d, vs); putDel(d, ks.del); }, `${Object.keys(ks.del).length ? "Firma silme / geri alma" : nf ? "Adres düzeltme" : na ? "Yeni firma" : nv ? "Ziyaret" : nk ? "Plan" : "Değişiklik"}: ${ds.owner} (${currentUser})`));
 }
 // Elle verilen konumdan önceki otomatik sonuç; adres hiç bulunamamışsa null
 const prevOf = g => { const f = DS[g.owner].fixes[g.key]; return (f && f.prev) || null; };
@@ -2737,6 +2847,7 @@ function renderDropdown(filter = "") {
 }
 async function prepare(ds) {
   await Promise.all([loadMarks(ds), loadPending(ds), loadVisits(ds), loadKv(ds)]);
+  localDel(ds, ds.pendK.del);
   applyAdded(ds);
   ds.groups = buildGroups(ds);
   applyFixes(ds);
@@ -2770,7 +2881,7 @@ const dropDraft = o => { try { localStorage.removeItem(draftKey(o)); } catch {} 
 const keepDraft = ds => lsSet(draftKey(ds.owner), JSON.stringify({ v: 2, uploadedAt: ds.uploadedAt, firms: firmsJson(ds) }));
 // Uygulamaya geri dönüldüğünde (ve açıkken dakikada bir) başka cihazdan kaydedilen değişiklikleri al
 let lastSync = 0, syncSig = "", busy = 0;
-const sigOf = d => [d.uploadedAt, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length, Object.values(d.fixes).map(f => f.at || "").sort().pop(), ...["visits", ...KINDS].map(k => Object.values(d[k]).map(f => f.at || "").sort().pop())].join(",");
+const sigOf = d => [d.uploadedAt, d.trash.length, d.bans.length, Object.keys(d.fixes).length, d.recs.length, d.recs.filter(r => r.lat).length, Object.values(d.fixes).map(f => f.at || "").sort().pop(), ...["visits", ...KINDS].map(k => Object.values(d[k]).map(f => f.at || "").sort().pop())].join(",");
 // Firebase'de bekleyen (anahtarsız telefondan gelen) değişiklikler
 const dbSig = async () => (dbOn() ? JSON.stringify(await Promise.all(["fixes", "visits", ...KINDS].map(p => dbGet(p).catch(() => 0)))) : "");
 async function checkSync() {
@@ -3138,14 +3249,16 @@ $("firmModal").addEventListener("click", e => {
     if (d.f === "plan" && !dt) { toast("Önce bir tarih seçin."); return; }
     const note = $("fNextNote").value.trim(), t = dt ? time() : "";
     closeFirm(); commitKv(DS[r.owner], [["plan", r.code, { d: dt, n: dt ? note : "", t }]], dt ? `${r.name}: sonraki ziyaret ${dt}${t ? " saat " + t : ""}` : "Plan kaldırıldı");
-  } else if (d.f === "delfirm" && !isAdded(r)) deleteFirms([r]);
-  else if (d.f === "delfirm") ask("Firma silinsin mi?", `${r.name} listeden silinecek.`, "Sil").then(y => { if (!y) return; closeFirm(); map.closePopup(); commitKv(DS[r.owner], [["added", r.code, { ...DS[r.owner].kv.added[r.code], del: true }]], `${r.name} silindi`); });
+  } else if (d.f === "delfirm") deleteFirms([r]);
 });
-$("listBtn").addEventListener("click", openList);
+$("listBtn").addEventListener("click", () => openList());
+$("trashBtn").addEventListener("click", () => openList("trash"));
+$("listBack").addEventListener("click", guarded(restorePicked));
+$("listTabs").addEventListener("click", e => { const b = e.target.closest("[data-lt]"); if (b) { listTab = b.dataset.lt; picked = new Set(); renderList(); } });
 $("listClose").addEventListener("click", () => $("listModal").classList.remove("open"));
 $("listSearch").addEventListener("input", renderList);
-$("listAll").addEventListener("change", e => { for (const r of listRows()) if (e.target.checked) picked.add(r.uid); else picked.delete(r.uid); renderList(); });
-$("listDel").addEventListener("click", () => deleteFirms(records.filter(r => picked.has(r.uid))));
+$("listAll").addEventListener("change", e => { for (const r of listTab === "trash" ? trashRows() : listRows()) if (e.target.checked) picked.add(r.uid); else picked.delete(r.uid); renderList(); });
+$("listDel").addEventListener("click", () => (listTab === "trash" ? purgePicked() : deleteFirms(records.filter(r => picked.has(r.uid)))));
 $("listModal").addEventListener("click", e => { if (e.target === $("listModal")) $("listModal").classList.remove("open"); const b = e.target.closest("[data-lo]"); if (b) { listOwner = b.dataset.lo; picked = new Set(); renderList(); } });
 $("listBody").addEventListener("change", e => { const u = e.target.dataset.pick; if (!u) return; if (e.target.checked) picked.add(u); else picked.delete(u); renderList(); });
 $("outBtn").addEventListener("click", () => openOut());
