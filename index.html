@@ -236,6 +236,10 @@ input[type=checkbox]{accent-color:#a95dcb}
 #searchInput::-webkit-search-cancel-button{display:none}#searchInput{-webkit-appearance:none;appearance:none}
 
 .smode{display:flex;gap:6px;margin:8px 0 0}.smode button{flex:1;margin:0;padding:7px 8px;border-radius:12px;background:#fff;border:1px solid #dadce0;color:#202124;text-align:center}.smode button:hover{background:#fbf6fd}.smode button.on{background:#f0dff7;border-color:#a95dcb;color:#7b3a9b}.smode b{display:block;font-size:13px;font-weight:500}.smode small{display:block;font-size:11px;font-weight:400;color:#5f6368}
+
+.own.peer,.stopno.peer{background:#00838f}.pbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;padding:9px 10px;border:1px solid #dadce0;border-radius:12px}.pbox.on{border-color:#00838f;background:#f0fafb}.pbox .own,.area.base .own{flex:none;margin:0;width:24px;height:24px}.pt{flex:1;min-width:0}.pt b{display:block;font-size:13px;font-weight:500;color:#202124}.pt small{display:block;font-size:12px;color:#5f6368}
+.pbox .mini{margin:0}.pbox.on .mini{background:#d5eef0;color:#006064}.pbox ol{flex-basis:100%;list-style:none;margin:0;padding:0;max-height:168px;overflow-y:auto}.pbox li button{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:5px 2px;background:none;color:#202124;text-align:left;font-size:13px;font-weight:400;border-radius:8px}.pbox li button:hover{background:#e0f3f5}.pbox li i{flex:none;width:20px;height:20px;border-radius:50%;background:#00838f;color:#fff;font:700 11px/20px Roboto,system-ui,sans-serif;text-align:center}.pbox li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbox li small{margin-left:6px;color:#5f6368;font-size:12px}.pbox li.done span{color:#5f6368;text-decoration:line-through}.pbox .wide{flex-basis:100%;margin:2px 0 0;background:#00838f}.pbox .wide:hover{background:#006d77}
+.pbox .lnk{flex-basis:100%;text-align:left;margin:0;padding:2px 0;background:none;color:#006064;font-size:13px;font-weight:500}.pbox .lnk:hover{background:none;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1848,7 +1852,7 @@ function fitRoute() {
 }
 
 // ---- Alt panel: Yakınımda / Rota
-function openSheet(tab) { sheetTab = tab; drawer(false); $("sheet").classList.add("open"); renderSheet(); renderMarkers(false); }
+function openSheet(tab) { if (tab === "route" && sheetTab !== "route") loadPeer(); sheetTab = tab; drawer(false); $("sheet").classList.add("open"); renderSheet(); renderMarkers(false); }
 function closeSheet() { if (!sheetTab) return; sheetTab = ""; $("sheet").classList.remove("open"); renderMarkers(false); }
 function focusGroup(id) {
   const g = byId(id);
@@ -1886,7 +1890,7 @@ function drawSheet() {
     return;
   }
   if (sheetTab === "plan") { box.innerHTML = planHtml(); return; }
-  const sug = suggestHtml();
+  const sug = suggestHtml() + peerHtml();
   const gs = route.ids.map((id, i) => [byId(id), i, id]);
   if (!gs.length) { box.innerHTML = sug + `<p class="hint">Uzun süredir gidilmemiş firmalarınızdan rota önerir. Bölge yazmazsanız size yakın olanları seçer.</p><p class="hint">Kendiniz seçmek için haritada bir firmaya dokunup <b>Rotaya ekle</b> deyin veya <b>Yakınımda</b> listesinden seçin.</p><p class="hint">Bir firmanın çevresinde rota için kutuya firma adını yazıp seçin.</p>`; return; }
   const left = gs.filter(([g]) => isIn(g) && !isDone(g)).length, mins = routeInfo && routeInfo.sec ? Math.round(routeInfo.sec / 60) : 0;
@@ -2041,7 +2045,7 @@ const nameOf = g => (g ? (liveOf(g)[0] || g.companies[0]).name : "");
 // Seçilen firmayı esas alıp çevresindekilerden rota önerir
 function suggestFrom(id) {
   if (!isIn(byId(id))) return;
-  sugBase = id; sugArea = "";
+  sugBase = id; sugArea = ""; sugPeer = false;
   buildSuggestion(false);
 }
 function stashOwn() {
@@ -2127,11 +2131,11 @@ async function wayLine(a, b) {
 }
 function suggestRoute(dice) {
   if (sugBusy) return;
-  if (sugMode === "way" && (sugBase || sugArea.trim()) && !me) {
+  if (sugMode === "way" && !sugPeer && (sugBase || sugArea.trim()) && !me) {
     if (noGeo || !navigator.geolocation) { toast("Yol üstündeki firmalar için konumunuz gerekiyor. Tarayıcıda konum iznini açıp Konumum düğmesine basın."); return; }
     wantSuggest = true; locate(); return;
   }
-  if (!me && !noGeo && !sugBase && !sugArea.trim() && navigator.geolocation) { wantSuggest = true; locate(); return; }
+  if (!me && !noGeo && !sugBase && !sugPeer && !sugArea.trim() && navigator.geolocation) { wantSuggest = true; locate(); return; }
   buildSuggestion(dice);
 }
 async function buildSuggestion(dice) {
@@ -2141,6 +2145,13 @@ async function buildSuggestion(dice) {
   try {
     openSheet("route");
     if (sugBase && !isIn(byId(sugBase))) sugBase = "";
+    if (sugPeer) {
+      await loadPeer();
+      if (!peerToday() || !peerStops().length) { sugPeer = false; toast(`${peerName()} bugünkü rotası artık yok.`); return; }
+      sugBase = ""; sugArea = "";
+    }
+    const left = sugPeer ? peerStops().filter(g => !peerDone(g)) : [], mates = left.length ? left : sugPeer ? peerStops() : [];   // önce henüz gidilmemiş durakları
+    const toMate = g => Math.min(...mates.map(m => meters(m.coords, g.coords)));
     const q = normText(sugArea), one = !sugBase && q ? firmHits(q) : [];
     if (one.length === 1 && !districtOf(areaWords(q)) && !myGroups().some(g => inArea(g, areaWords(q), ""))) { sugBase = one[0].g.id; sugArea = ""; }
     const base = sugBase ? byId(sugBase) : null, inc = !!base && !isDone(base), n = inc ? Math.max(2, sugN) : sugN;
@@ -2162,11 +2173,12 @@ async function buildSuggestion(dice) {
         if (!pool.length && !dest) { toast(bad ? "Bölge aranamadı, bağlantıyı kontrol edip tekrar deneyin." : c ? `"${area}" çevresinde firmanız yok.` : `"${area}" bulunamadı. İlçe, mahalle veya sokak adı deneyin.`); return; }
       }
     }
+    if (mates.length) for (const lim of [1000, 2000, 3500, 5000]) { pool = myGroups().filter(g => toMate(g) <= lim); if (pool.filter(g => liveOf(g).some(r => w(r) > 0)).length >= n * 1.5) break; }
     const all = pool.map(g => ({ g, w: Math.max(0, ...liveOf(g).map(w)) })).filter(x => x.w > 0 && x.g !== base);
-    if (!all.length && !way) { toast(ws.length ? `"${area}" bölgesindeki firmaların hepsine son 30 günde gidilmiş.` : "Önerilecek firma yok: hepsine son 30 günde gidilmiş."); return; }
+    if (!all.length && !way) { toast(mates.length ? `${peerName()} rotasına yakın, önerilecek firmanız yok.` : ws.length ? `"${area}" bölgesindeki firmaların hepsine son 30 günde gidilmiş.` : "Önerilecek firma yok: hepsine son 30 günde gidilmiş."); return; }
     const past = getPlans().filter(p => !p.own), mid = map.getCenter(), avg = k => all.reduce((s, x) => s + x.g.coords[k], 0) / all.length;
     const here = me && IN_IST(me.lat, me.lng) ? me : null, center = { lat: avg("lat"), lng: avg("lng") };
-    const from = base ? base.coords : ws.length ? (here && meters(here, center) < 4000 ? here : center) : here || { lat: mid.lat, lng: mid.lng };
+    const from = mates.length ? { lat: mates.reduce((s, g) => s + g.coords.lat, 0) / mates.length, lng: mates.reduce((s, g) => s + g.coords.lng, 0) / mates.length } : base ? base.coords : ws.length ? (here && meters(here, center) < 4000 ? here : center) : here || { lat: mid.lat, lng: mid.lng };
     // Yol üstü: son durak varış yerinden seçilir, diğerleri oraya giden yola yakın firmalardan
     let last = null, road = [];
     if (way) {
@@ -2200,7 +2212,7 @@ async function buildSuggestion(dice) {
         let b = null, bs = Infinity;
         for (const x of cand) {
           const used = noise ? past.filter(p => p.ids.includes(x.g.id)).length : 0;
-          const s = (meters(at, x.g.coords) / 1000 + (base ? 1 : 0.4) * meters(from, x.g.coords) / 1000 + 0.7) / x.w * (noise ? (0.4 + 1.2 * Math.random()) * (1 + (x.w === 6 ? 0 : 0.9 * used)) : 1);
+          const s = (mates.length ? 0.4 * meters(at, x.g.coords) / 1000 + 1.5 * toMate(x.g) / 1000 + 0.5 : meters(at, x.g.coords) / 1000 + (base ? 1 : 0.4) * meters(from, x.g.coords) / 1000 + 0.7) / x.w * (noise ? (0.4 + 1.2 * Math.random()) * (1 + (x.w === 6 ? 0 : 0.9 * used)) : 1);
           if (s < bs) { bs = s; b = x; }
         }
         pick.push(b.g); at = b.g.coords; cand = cand.filter(x => x !== b);
@@ -2212,26 +2224,27 @@ async function buildSuggestion(dice) {
     while (seen(pick.map(g => g.id)) && tries++ < 25) pick = run(true);
     if (seen(pick.map(g => g.id))) {
       const i = getPlans().findIndex(p => sameSet(p.ids, pick.map(g => g.id)));
-      usePlan(i); toast(`Bu seçimle farklı bir öneri çıkmıyor. ${base ? "Durak sayısını veya firmayı değiştirin." : "Durak sayısını azaltın veya bölgeyi değiştirin."}`); return;
+      usePlan(i); toast(`Bu seçimle farklı bir öneri çıkmıyor. ${base || sugPeer ? "Durak sayısını değiştirin." : "Durak sayısını azaltın veya bölgeyi değiştirin."}`); return;
     }
     if (pick.length > 2 || (here && pick.length > 1)) pick = await orderStops(pick, last);
     stashOwn();
-    keepPlan({ no: Math.max(0, ...past.map(p => p.no || 0)) + 1, ids: pick.map(g => g.id), area, base: base ? base.id : "", way });
+    keepPlan({ no: Math.max(0, ...past.map(p => p.no || 0)) + 1, ids: pick.map(g => g.id), area, base: base ? base.id : "", way, peer: sugPeer });
     route.ids = pick.map(g => g.id); route.day = trDate(new Date());
     saveRoute(); fitRoute();
     if (way) {
       const k = pick.length - (last ? 1 : 0), to = base ? nameOf(base) : area;
       toast(!last && !base ? `"${area}" içinde uygun firma yok. Yol üstünden ${k} firma önerildi.` : k ? `Öneri hazır: yol üstünde ${k} durak${last ? `, son durak ${nameOf(last)}` : ""}.` : `${to} yolunda uygun firma yok, yalnızca varış noktası eklendi.`);
-    } else toast(pick.length < n ? `${ws.length ? `"${area}"${near ? " çevresinde" : " bölgesinde"}` : "Şu an"} önerilebilecek ${pick.length} firma bulundu.` : `Öneri hazır${base ? `: ${nameOf(base)} çevresi` : area ? `: ${area}${near ? " çevresi" : ""}` : here ? "" : ". Konumunuz bilinmediği için haritanın ortası baz alındı"}.`);
+    } else if (sugPeer) toast(`Öneri hazır: ${peerName()} rotasına yakın ${pick.length} firma.`);
+    else toast(pick.length < n ? `${ws.length ? `"${area}"${near ? " çevresinde" : " bölgesinde"}` : "Şu an"} önerilebilecek ${pick.length} firma bulundu.` : `Öneri hazır${base ? `: ${nameOf(base)} çevresi` : area ? `: ${area}${near ? " çevresi" : ""}` : here ? "" : ". Konumunuz bilinmediği için haritanın ortası baz alındı"}.`);
   } finally { sugBusy = false; renderSheet(); }
 }
 function suggestHtml() {
   const ps = getPlans(), line = p => [...new Set(p.ids.map(byId).filter(Boolean).map(g => DIST[g.parsed.district]).filter(Boolean))].join(", ");
   const bg = byId(sugBase);
-  return (bg ? `<div class="area base">${TARGET}<span><small>Seçilen firma</small><b>${esc(nameOf(bg))}</b></span><button type="button" class="ico" data-basex="1" aria-label="Firma seçimini kaldır">✕</button></div>` : `<div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sugArea" type="text" autocomplete="off" placeholder="Bölge veya firma (isteğe bağlı)" aria-label="İlçe, mahalle, sokak, plaza veya firma adı" value="${esc(sugArea)}"><button type="button" class="ico" data-areax="1" aria-label="Bölgeyi temizle"${sugArea ? "" : ' style="visibility:hidden"'}>✕</button></div><div id="sugList"></div>`) + `
-    <div class="smode" id="sugModes" role="group" aria-label="Öneri türü"${bg || sugArea.trim() ? "" : ' style="display:none"'}>${[["near", bg ? "Yakın çevresi" : "Sadece bu bölge", "Oradaki firmalar"], ["way", "Yol üstündekiler", "Oraya giderken"]].map(([v, t, s]) => `<button type="button" data-sm="${v}" class="${sugMode === v ? "on" : ""}" aria-pressed="${sugMode === v}"${sugBusy ? " disabled" : ""}><b>${t}</b><small>${s}</small></button>`).join("")}</div>
+  return (sugPeer ? `<div class="area base"><span class="own peer">${esc(userOf(peerUser()).letter)}</span><span><small>Öneri türü</small><b>${esc(peerName())} rotasına yakın</b></span><button type="button" class="ico" data-basex="1" aria-label="Seçimi kaldır">✕</button></div>` : bg ? `<div class="area base">${TARGET}<span><small>Seçilen firma</small><b>${esc(nameOf(bg))}</b></span><button type="button" class="ico" data-basex="1" aria-label="Firma seçimini kaldır">✕</button></div>` : `<div class="area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sugArea" type="text" autocomplete="off" placeholder="Bölge veya firma (isteğe bağlı)" aria-label="İlçe, mahalle, sokak, plaza veya firma adı" value="${esc(sugArea)}"><button type="button" class="ico" data-areax="1" aria-label="Bölgeyi temizle"${sugArea ? "" : ' style="visibility:hidden"'}>✕</button></div><div id="sugList"></div>`) + `
+    <div class="smode" id="sugModes" role="group" aria-label="Öneri türü"${sugPeer ? ' style="display:none"' : bg || sugArea.trim() ? "" : ' style="display:none"'}>${[["near", bg ? "Yakın çevresi" : "Sadece bu bölge", "Oradaki firmalar"], ["way", "Yol üstündekiler", "Oraya giderken"]].map(([v, t, s]) => `<button type="button" data-sm="${v}" class="${sugMode === v ? "on" : ""}" aria-pressed="${sugMode === v}"${sugBusy ? " disabled" : ""}><b>${t}</b><small>${s}</small></button>`).join("")}</div>
     <div class="sug"><button type="button" data-suggest="1"${sugBusy ? " disabled" : ""}>${sugBusy ? "Hazırlanıyor..." : "Bugün nereye gideyim?"}</button><button type="button" class="dice" data-dice="1" title="Başka bir rota öner" aria-label="Başka bir rota öner"${sugBusy ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.5"/><circle cx="15.3" cy="8.7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.7" cy="15.3" r="1.5"/><circle cx="15.3" cy="15.3" r="1.5"/></g></svg></button><div class="step"><button type="button" data-sn="-1" aria-label="Bir durak azalt"${sugN <= 1 ? " disabled" : ""}>−</button><b>${sugN} durak</b><button type="button" data-sn="1" aria-label="Bir durak artır"${sugN >= ROUTE_MAX ? " disabled" : ""}>+</button></div></div>
-    ${ps.some(p => !p.off) ? `<div class="plans" aria-label="Son öneriler">${ps.map((p, i) => { if (p.off) return ""; const on = sameSet(p.ids, route.ids); return `<div class="plan${on ? " on" : ""}"><button type="button" data-plan="${i}" aria-pressed="${on}"><b>${p.own ? "Kendi rotam" : "Öneri"}</b><small>${p.ids.length} durak${p.area ? " · " + esc(p.area) : ""}</small>${p.way ? "<small>Yol üstü</small>" : ""}${p.base && byId(p.base) ? `<small>◎ ${esc(nameOf(byId(p.base)))}</small>` : ""}${line(p) && line(p) !== p.area ? `<small>${esc(line(p))}</small>` : ""}<small>${esc(p.ids.map(byId).filter(Boolean).map(g => (g.companies.find(c => !c.banned) || g.companies[0]).name).join(", "))}</small></button><button type="button" class="px" data-planx="${i}" aria-label="${p.own ? "Kendi rotam" : "Öneri"} kartını kapat">✕</button></div>`; }).join("")}</div>` : ""}`;
+    ${ps.some(p => !p.off) ? `<div class="plans" aria-label="Son öneriler">${ps.map((p, i) => { if (p.off) return ""; const on = sameSet(p.ids, route.ids); return `<div class="plan${on ? " on" : ""}"><button type="button" data-plan="${i}" aria-pressed="${on}"><b>${p.own ? "Kendi rotam" : "Öneri"}</b><small>${p.ids.length} durak${p.area ? " · " + esc(p.area) : ""}</small>${p.way ? "<small>Yol üstü</small>" : ""}${p.peer ? `<small>${esc(peerName())} rotasına yakın</small>` : ""}${p.base && byId(p.base) ? `<small>◎ ${esc(nameOf(byId(p.base)))}</small>` : ""}${line(p) && line(p) !== p.area ? `<small>${esc(line(p))}</small>` : ""}<small>${esc(p.ids.map(byId).filter(Boolean).map(g => (g.companies.find(c => !c.banned) || g.companies[0]).name).join(", "))}</small></button><button type="button" class="px" data-planx="${i}" aria-label="${p.own ? "Kendi rotam" : "Öneri"} kartını kapat">✕</button></div>`; }).join("")}</div>` : ""}`;
 }
 function clearRoute() {
   const old = { ids: route.ids.slice(), day: route.day };
@@ -2239,6 +2252,61 @@ function clearRoute() {
   toastUndo("Rota temizlendi.", () => { route.ids = old.ids; route.day = old.day; saveRoute(); });
 }
 
+/* ================== DİĞER KULLANICININ ROTASI ================== */
+// Rotalar Firebase'de durduğu için iki kullanıcı birbirinin bugünkü rotasını görebilir. Yalnızca görülür, değiştirilemez.
+let peer = { ids: [], day: "", at: "" }, peerOn = lsGet("ist_peer_on") === "1", peerLayer = null, peerKey = "", peerSeq = 0, sugPeer = false, peerList = false;
+const peerUser = () => OWNERS.find(o => o !== currentUser) || "", PEER_COLOR = "#00838f";
+const peerToday = () => peer.ids.length > 0 && peer.day === trDate(new Date());
+const peerShown = () => peerOn && peerToday();
+const peerStops = () => peer.ids.map(byId).filter(isIn);
+const doneSince = (g, day) => { const t = parseDate(day); return !!t && liveOf(g).some(c => { const d = parseDate(c.lastVisit); return d && d >= t; }); };
+const peerDone = g => doneSince(g, peer.day);
+// Ek: İlayda'nın, Zeycan'ın
+function genitive(s) { const v = (s.toLocaleLowerCase("tr").match(/[aıoueiöü]/g) || ["i"]).pop(), h = { a: "ı", "ı": "ı", o: "u", u: "u", e: "i", i: "i", "ö": "ü", "ü": "ü" }[v]; return s + (/[aıoueiöü]$/i.test(s) ? "'n" : "'") + h + "n"; }
+const peerName = () => genitive(first(peerUser()));
+async function loadPeer() {
+  const u = peerUser(), user = currentUser;
+  if (!dbOn() || !u) return;
+  let x;
+  try { x = await dbGet("routes/" + encodeURIComponent(fbKey(u))); } catch { return; }   // bağlantı yoksa son bilinen kalsın
+  if (user !== currentUser) return;
+  const next = x && typeof x === "object" && x.at ? { ids: Object.values(x.ids || {}).filter(i => typeof i === "string"), day: x.day || "", at: x.at } : { ids: [], day: "", at: "" };
+  if (next.at === peer.at) { drawPeer(); return; }
+  peer = next;
+  if (sugPeer && !peerToday()) sugPeer = false;
+  drawPeer(); renderSheet(); renderMarkers(false);
+}
+function togglePeer() {
+  peerOn = !peerOn; lsSet("ist_peer_on", peerOn ? "1" : "0");
+  drawPeer(); renderSheet(); renderMarkers(false);
+  if (peerOn) fitPeer();
+}
+function fitPeer() {
+  const p = [...peerStops(), ...route.ids.map(byId).filter(isIn)].map(g => [g.coords.lat, g.coords.lng]);
+  if (p.length) map.fitBounds(p, { paddingTopLeft: [40, 130], paddingBottomRight: innerWidth > 900 ? [420, 40] : [40, innerHeight * 0.5], maxZoom: 15 });
+}
+async function drawPeer() {
+  if (!map) return;
+  if (!peerLayer) { const p = map.createPane("peer"); p.style.zIndex = 385; p.style.pointerEvents = "none"; peerLayer = L.layerGroup().addTo(map); peerLayer._r = L.svg({ pane: "peer", padding: 0.5 }); }
+  const stops = peerShown() ? peerStops() : [], key = stops.map(g => `${g.id}@${g.coords.lat},${g.coords.lng}:${peerDone(g)}`).join("|");
+  if (key === peerKey) return;
+  peerKey = key; const seq = ++peerSeq;
+  peerLayer.clearLayers();
+  stops.forEach((g, i) => L.marker([g.coords.lat, g.coords.lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<div class="stopno peer">${peerDone(g) ? "✓" : i + 1}</div>`, iconSize: [20, 20], iconAnchor: [10, -3] }) }).addTo(peerLayer));
+  if (stops.length < 2) return;
+  const line = ll => { for (const [c, w] of [["#fff", 8], [PEER_COLOR, 4]]) L.polyline(ll, { renderer: peerLayer._r, pane: "peer", interactive: false, color: c, weight: w, opacity: c === "#fff" ? 0.9 : 1, dashArray: c === "#fff" ? null : "2 8" }).addTo(peerLayer); };
+  let ll = stops.map(g => [g.coords.lat, g.coords.lng]);
+  try { ll = (await routeFetch(`route/v1/driving/${lonlat(stops.map(g => g.coords))}?overview=full&geometries=geojson`)).routes[0].geometry.coordinates.map(([x, y]) => [y, x]); } catch {}
+  if (seq === peerSeq) line(ll);
+}
+function peerHtml() {
+  if (!dbOn() || !peerUser()) return "";
+  const own = `<span class="own peer">${esc(userOf(peerUser()).letter)}</span>`;
+  if (!peerToday()) return `<div class="pbox">${own}<span class="pt"><b>${esc(peerName())} bugünkü rotası</b><small>Bugün için rota oluşturmamış.</small></span></div>`;
+  const gs = peer.ids.map(byId).filter(Boolean), done = gs.filter(peerDone).length;
+  return `<div class="pbox${peerOn ? " on" : ""}">${own}<span class="pt"><b>${esc(peerName())} bugünkü rotası</b><small>${gs.length} durak${done ? `, ${done} tamamlandı` : ""}</small></span><button type="button" class="mini${peerOn ? " on" : ""}" data-peer="1" aria-pressed="${peerOn}">${peerOn ? "Gizle" : "Haritada göster"}</button>
+    ${peerOn ? `<button type="button" class="lnk" data-peerlist="1" aria-expanded="${peerList}">${peerList ? "Durakları gizle" : "Durakları gör"}</button>${peerList ? `<ol>${gs.map((g, i) => { const c = liveOf(g)[0] || g.companies[0], d = peerDone(g); return `<li class="${d ? "done" : ""}"><button type="button" data-go="${esc(g.id)}"><i>${d ? "✓" : i + 1}</i><span>${esc(c.name)}<small>${esc(DIST[g.parsed.district] || "")}</small></span></button></li>`; }).join("")}</ol>` : ""}<button type="button" class="wide" data-peersug="1"${sugBusy ? " disabled" : ""}>Bu rotaya yakın firma öner</button>` : ""}</div>`;
+}
 // ---- Takvim: planlanan ziyaretler
 const planned = () => records.filter(r => !r.banned && !hidden.has(r.owner) && planOf(r)).map(r => ({ r, p: planOf(r), d: parseDate(planOf(r).d) })).filter(x => x.d).sort((a, b) => a.d - b.d || (timeOf(a.r) || "99").localeCompare(timeOf(b.r) || "99"));
 function renderPlanCount() { const n = planned().filter(x => x.d <= day0()).length, e = $("planCount"); e.textContent = n || ""; e.style.display = n ? "" : "none"; }
@@ -2805,8 +2873,9 @@ function renderMarkers(fit = true) {
   const strict = $("strictMode").checked, mf = $("markFilter").value || "ALL";
   const show = shown = [], at = new Map(), failed = placeFailed(), xy = g => g.coords || failed.get(g), pos = g => xy(g).lat.toFixed(5) + "," + xy(g).lng.toFixed(5);
 
+  const mate = new Set(peerShown() ? peer.ids : []), mine = new Set([...route.ids, ...mate]);   // rotalardaki firmalar soluk çizilmez
   for (const g of groups) {
-    if (hidden.has(g.owner) || !xy(g) || (strict && (g.status === "approx" || g.quality === "near"))) continue;
+    if ((hidden.has(g.owner) && !mate.has(g.id)) || !xy(g) || (strict && (g.status === "approx" || g.quality === "near"))) continue;
     const m = g.companies.filter(c => {
       if (c.banned || (selBuckets.size && !selBuckets.has(c.bucketKey)) || (q && !c._hay.includes(q))) return false;
       const mk = markOf(c);
@@ -2820,8 +2889,8 @@ function renderMarkers(fit = true) {
   }
   show.sort((a, b) => xy(b[0]).lat - xy(a[0]).lat);   // güneydeki pin öndedir
   show.sort((a, b) => a[1].some(todayTime) - b[1].some(todayTime));   // saati yazan pin öndedir
-  const focus = sheetTab === "route" && route.ids.length > 0;
-  if (focus) show.sort((a, b) => route.ids.includes(a[0].id) - route.ids.includes(b[0].id));
+  const focus = sheetTab === "route" && mine.size > 0;
+  if (focus) show.sort((a, b) => mine.has(a[0].id) - mine.has(b[0].id));
   for (const [g, m] of show) {
     const approx = !!g.coords && g.quality !== "exact" && g.quality !== "manual", bad = !g.coords, mc = m.find(markOf), marked = !!mc, b = domBucket(m);
     const r = pinSize() + (m.length > 1 ? 1 : 0) + (marked ? 1 : 0) + (m.some(isDue) ? 1.5 : 0);
@@ -2830,7 +2899,7 @@ function renderMarkers(fit = true) {
     const ring = n < 2 ? 0 : (pinSize() + 2) / Math.sin(Math.PI / n), ang = Math.PI + 2 * Math.PI * i / n;
     const dx = Math.round(ring * Math.cos(ang)), dy = Math.round(ring * Math.sin(ang));
     const marker = new LetterPin([xy(g).lat, xy(g).lng], {
-      due: m.some(isDue), time: m.map(todayTime).filter(Boolean).sort()[0] || "", gid: g.id, fade: focus && !route.ids.includes(g.id),
+      due: m.some(isDue), time: m.map(todayTime).filter(Boolean).sort()[0] || "", gid: g.id, fade: focus && !mine.has(g.id),
       radius: r, dx, dy, letter: userOf(g.owner).letter, count: m.length, fillColor: bad ? "#000" : b.color,
       mark: marked ? (MARK_COLORS[markOf(mc).c || 1] || MARK_COLORS[1]).c : "", color: approx ? "#202124" : "#fff", weight: approx ? 1.5 : 1.8, dash: approx
     });
@@ -2954,7 +3023,7 @@ async function checkSync() {
   lastSync = Date.now();
   const id = runId, docs = await Promise.all(OWNERS.map(o => loadDoc(o)));
   if (id !== runId || !idle() || docs.some(d => d.bad) || OWNERS.some(o => readLs(draftKey(o)).uploadedAt)) return;
-  await loadRoute();
+  await Promise.all([loadRoute(), loadPeer()]);
   const sig = docs.map(sigOf).join("|") + await dbSig();
   if (id === runId && idle() && sig !== syncSig) openUser(currentUser, true);
 }
@@ -2963,7 +3032,8 @@ async function openUser(rawQuery, quiet) {
   const user = resolveUser(rawQuery);
   if (!user) { say("Lütfen listeden bir kullanıcı seçin."); return; }
   const id = ++runId;
-  currentUser = user; sugBase = "";
+  if (currentUser !== user) peer = { ids: [], day: "", at: "" };
+  currentUser = user; sugBase = ""; sugPeer = false;
   lsSet(LS.last, user);
   $("userInput").value = user;
   $("userDropdown").classList.remove("open");
@@ -2995,6 +3065,7 @@ async function openUser(rawQuery, quiet) {
   DS = next;
   syncAll(); renderBanList(); renderAll(!quiet);
   loadRoute().then(() => { renderSheet(); drawRoute(); });
+  loadPeer();
   const badOnes = OWNERS.filter((o, i) => docs[i].bad);
   let msg = badOnes.length ? `⚠ Veri okunamadı: ${badOnes.map(first).join(", ")}. İnternet bağlantısını kontrol edip yenileyin.` : records.length ? "Hazır." : "Kayıtlı veri yok. Aşağıdan veri yükleyin.";
   if (drafts.length) {
@@ -3252,7 +3323,10 @@ $("sheet").addEventListener("click", e => {
   const d = b.dataset;
   if (d.planx) { closePlan(+d.planx); return; }
   if (d.base) { suggestFrom(d.base); return; }
-  if (d.basex) { sugBase = ""; renderSheet(); return; }
+  if (d.peer) { togglePeer(); return; }
+  if (d.peerlist) { peerList = !peerList; renderSheet(); return; }
+  if (d.peersug) { sugPeer = true; sugBase = ""; sugArea = ""; buildSuggestion(false); return; }
+  if (d.basex) { sugBase = ""; sugPeer = false; renderSheet(); return; }
   if (d.suggest) { suggestRoute(false); return; }
   if (d.dice) { suggestRoute(true); return; }
   if (d.plan) { usePlan(+d.plan); return; }
@@ -3260,7 +3334,7 @@ $("sheet").addEventListener("click", e => {
   if (d.sm) { sugMode = d.sm; suggestRoute(false); return; }   // seçince rota hemen oluşur
   if (d.areax) { sugArea = ""; renderSheet(); $("sugArea").focus(); return; }
   if (d.sn) { sugN = Math.min(ROUTE_MAX, Math.max(1, sugN + +d.sn)); lsSet("ist_sugn", String(sugN)); renderSheet(); return; }
-  if (d.tab) { sheetTab = d.tab; renderSheet(); } else if (d.close) closeSheet(); else if (d.go) focusGroup(d.go); else if (d.stop) toggleStop(d.stop);
+  if (d.tab) { if (d.tab === "route") loadPeer(); sheetTab = d.tab; renderSheet(); } else if (d.close) closeSheet(); else if (d.go) focusGroup(d.go); else if (d.stop) toggleStop(d.stop);
   else if (d.sort) sortRoute(); else if (d.fit) fitRoute(); else if (d.locate) locate();
   else if (d.clear) clearRoute();
 });
