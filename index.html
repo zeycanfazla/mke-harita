@@ -266,7 +266,7 @@ input[type=checkbox]{accent-color:#a95dcb}
     <div id="userDropdown"></div>
   </div>
 
-  <div class="row"><button id="reportBtn" type="button">Özet ekranı</button><button id="xlsxBtn" type="button" class="secondary">Excel olarak indir</button></div>
+  <button id="reportBtn" type="button">Özet ekranı</button>
   <button id="outBtn" type="button" class="secondary">İstanbul dışı firmalar</button>
   <button id="addBtn" type="button" class="secondary">+ Haritadan yeni firma ekle</button>
   <button id="listBtn" type="button" class="secondary">Firma listesi ve silme</button>
@@ -1956,12 +1956,6 @@ function tidyTable(rows) {
     return rowText([...(h.user === undefined ? [] : [o || "?" + un]), get(r, "code"), get(r, "name"), a, get(r, "visit"), ...(h.lat !== undefined && h.lng !== undefined ? [get(r, "lat"), get(r, "lng")] : [])]);
   }).join("\n");
 }
-async function downloadExcel() {
-  if (!records.length) { toast("İndirilecek firma yok."); return; }
-  makeXlsx(["Kullanıcı", "Kod", "Firma Adı", "Adres", "Son Ziyaret", "Gün", "Durum", "Sonraki Ziyaret"], records.map(c => { const p = planOf(c); return [c.owner, c.code, c.name, c.address, parseDate(c.lastVisit) || c.lastVisit, c.days, c.banned ? "Banlı" : BUCKETS[c.bucketKey].label, p ? parseDate(p.d) : ""]; }),
-    [15, 13, 32, 62, 13, 7, 12, 16], "Firmalar", `MKE firma listesi ${fmtDate(new Date())}.xlsx`);
-}
-// Tarihler gerçek Excel tarihi olarak yazılır
 async function makeXlsx(head, rows, widths, sheet, file) {
   try {
     const z = await needZip(), x = s => esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ""), A = "ABCDEFGHIJKLMNOP";
@@ -3478,7 +3472,6 @@ $("sheet").addEventListener("keydown", e => {
   if (moveStopTo(id, route.ids.indexOf(id) + k)) { const r = [...document.querySelectorAll("#sheetBody .srow")].find(x => x.dataset.id === id); if (r) r.querySelector(".grip").focus(); }
 });
 $("reportBtn").addEventListener("click", openReport);
-$("xlsxBtn").addEventListener("click", downloadExcel);
 $("sumClose").addEventListener("click", () => $("sumModal").classList.remove("open"));
 $("sumModal").addEventListener("click", e => {
   if (e.target === $("sumModal")) { $("sumModal").classList.remove("open"); return; }
