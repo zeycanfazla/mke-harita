@@ -105,7 +105,7 @@ body{display:block;background:#f5f4f1;color:#202124}
 .chip:hover,.lay:hover,.lay.off:hover{background:#f1f3f4}
 .chip.on,.chip.on:hover{background:#eedff5;color:#7b3a9c;border-color:#d9b8e6}
 .chip .dot{width:10px;height:10px;box-shadow:none}
-.lay{padding-left:7px}
+.lay{padding-left:7px}.lay.on,.lay.on:hover{background:#f0dff7;color:#7b3a9b;border-color:#a95dcb}
 .lay b{width:22px;height:22px;background:#a95dcb;color:#fff;font-size:12px}
 .lay.off{background:#f1f3f4;color:#80868b;box-shadow:0 1px 2px rgba(60,64,67,.2)}
 .lay.off b{background:#bdc1c6}
@@ -278,7 +278,7 @@ input[type=checkbox]{accent-color:#a95dcb}
   <label for="markFilter">İşaret filtresi</label>
   <select id="markFilter"><option value="ALL">Tümü</option><option value="ANY">Yalnızca işaretlediklerim</option><option value="1">Sarı işaretliler</option><option value="2">Pembe işaretliler</option><option value="3">Turkuaz işaretliler</option></select>
 
-  <div class="small" style="margin-top:8px">Pindeki harf firmanın kime ait olduğunu gösterir: <b>İ</b> = İlayda, <b>Z</b> = Zeycan. Haritanın üstündeki isim düğmeleriyle bir kullanıcının firmalarını kapatıp açabilirsiniz. Ziyaret süresi düğmelerinden birden fazlasını seçebilirsiniz. Pindeki küçük sayı, o adresteki firma sayısıdır. Kesikli çerçeve = konum kesin değil (kapı numarası yok veya bulunamadı). Mor ünlem = planlanan ziyaretin günü geldi. <b>Siyah pin = adres bulunamadı</b>; bunlar denizde yan yana durur, yerleri gerçek değildir. Renkli halka = sizin işaretiniz.</div>
+  <div class="small" style="margin-top:8px">Pindeki harf firmanın kime ait olduğunu gösterir: <b>İ</b> = İlayda, <b>Z</b> = Zeycan. Haritanın üstündeki isme basınca yalnızca o kişinin firmaları görünür, aynı isme yeniden basınca ikisi birden görünür. Ziyaret süresi düğmelerinden birden fazlasını seçebilirsiniz. Pindeki küçük sayı, o adresteki firma sayısıdır. Kesikli çerçeve = konum kesin değil (kapı numarası yok veya bulunamadı). Mor ünlem = planlanan ziyaretin günü geldi. <b>Siyah pin = adres bulunamadı</b>; bunlar denizde yan yana durur, yerleri gerçek değildir. Renkli halka = sizin işaretiniz.</div>
 
   <div id="adminPanel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0">
     <div class="box warn" id="keyWarn"></div>
@@ -806,6 +806,7 @@ let currentUser = null, DS = {}, records = [], groups = [], skippedLines = [], r
 let hidden = new Set();                       // haritada kapatılan kullanıcılar
 let selBuckets = new Set();                   // seçili ziyaret süreleri; boş = hepsi
 try { hidden = new Set(JSON.parse(localStorage.getItem("ist_hidden_layers") || "[]")); } catch {}
+if (hidden.size > 1) hidden = new Set();   // eski sürümde ikisi de kapatılabiliyordu
 const CFG = { dbUrl: "" };
 const OWNERS = USERS.map(u => u.username);
 const userOf = o => USERS.find(u => u.username === o) || USERS[0];
@@ -1217,14 +1218,16 @@ function initMap() {
   setTimeout(() => map.invalidateSize(), 100);
   return true;
 }
+// Tek kişinin firmaları gösteriliyorsa o kişi, ikisi birden görünüyorsa ""
+const onlyOwner = () => { const x = OWNERS.filter(o => !hidden.has(o)); return x.length === 1 && OWNERS.length > 1 ? x[0] : ""; };
 function renderLayerButtons() {
   $("layerBtns").innerHTML = USERS.map(u => {
-    const on = !hidden.has(u.username);
-    return `<button type="button" class="lay${on ? "" : " off"}" data-owner="${esc(u.username)}" aria-pressed="${on}" title="${on ? "Kapatmak" : "Açmak"} için tıklayın"><b>${esc(u.letter)}</b><span>${esc(first(u.username))}</span></button>`;
+    const on = onlyOwner() === u.username;
+    return `<button type="button" class="lay${on ? " on" : ""}" data-owner="${esc(u.username)}" aria-pressed="${on}" title="${on ? "Herkesin firmalarını göster" : `Yalnızca ${esc(first(u.username))} firmalarını göster`}"><b>${esc(u.letter)}</b><span>${esc(first(u.username))}</span></button>`;
   }).join("");
 }
 function toggleOwner(o) {
-  if (hidden.has(o)) hidden.delete(o); else hidden.add(o);
+  hidden = new Set(onlyOwner() === o ? [] : OWNERS.filter(x => x !== o));   // seçili isme yeniden basınca ikisi birden görünür
   lsSet("ist_hidden_layers", JSON.stringify([...hidden]));
   if (map) map.closePopup();
   renderLayerButtons();
